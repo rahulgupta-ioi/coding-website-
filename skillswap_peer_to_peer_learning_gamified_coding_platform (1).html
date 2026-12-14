@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer-to-Peer Learning & Gamified Coding Community</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Smooth Transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.65);
+    }
+    .glass-panel {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .code-textarea {
+      tab-size: 2;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== CUSTOM CONFIRMATION / DIALOG MODAL ==================== -->
+  <div id="custom-modal-backdrop" class="fixed inset-0 z-[90] hidden bg-slate-950/70 glass-panel items-center justify-center p-4">
+    <div id="custom-modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Modal Title</h3>
+        <button onclick="UI.closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATION PORTAL (LOGIN / REGISTER / FORGOT PASSWORD) ==================== -->
+  <section id="auth-portal" class="min-h-screen flex flex-col lg:flex-row relative overflow-hidden">
+    <!-- Left Branding & Value Prop Showcase -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-10 -right-20 w-80 h-80 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+              <i class="fa-solid fa-code-branch text-xl text-white"></i>
+            </div>
+            <div>
+              <span class="text-2xl font-extrabold tracking-tight">Skill<span class="text-indigo-400">Swap</span></span>
+              <span class="block text-[11px] uppercase tracking-widest text-indigo-300/80 font-semibold">Learn • Code • Compete</span>
+            </div>
+          </div>
+          <button onclick="ThemeManager.toggle()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="Toggle Theme">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+          </button>
+        </div>
+
+        <div class="mt-12 lg:mt-16">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium mb-5">
+            <i class="fa-solid fa-sparkles text-amber-400"></i> Next-Gen Peer Skill Exchange & Coding Arena
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">
+            Master Software Engineering through <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-blue-400">Live Mentorship & Battles.</span>
+          </h1>
+          <p class="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+            Swap skills using platform credits, build real-time projects in our sandboxed playground, conquer 12+ computer science tracks, and climb the global XP leaderboard.
+          </p>
+        </div>
+
+        <!-- Feature Pills -->
+        <div class="mt-8 grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <i class="fa-solid fa-coins text-amber-400 text-base mb-1.5"></i>
+            <div class="font-semibold text-white">Credit Economy</div>
+            <div class="text-slate-400 mt-0.5">Earn by mentoring, spend on 1-on-1 sessions</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <i class="fa-solid fa-laptop-code text-indigo-400 text-base mb-1.5"></i>
+            <div class="font-semibold text-white">12 CS Tracks & IDE</div>
+            <div class="text-slate-400 mt-0.5">From C/C++ & DSA to Full-Stack Web</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <i class="fa-solid fa-swords text-rose-400 text-base mb-1.5"></i>
+            <div class="font-semibold text-white">1v1 Coding Duels</div>
+            <div class="text-slate-400 mt-0.5">Wager XP, solve algorithms, win badges</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+            <i class="fa-solid fa-shield-halved text-emerald-400 text-base mb-1.5"></i>
+            <div class="font-semibold text-white">4 Role Workspaces</div>
+            <div class="text-slate-400 mt-0.5">Student, Mentor, Admin & Developer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Production Security Architecture Note -->
+      <div class="relative z-10 mt-10 p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-200/90">
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-lock text-amber-400 mt-0.5"></i>
+          <div>
+            <strong class="font-semibold text-amber-300">Architecture & Security Note:</strong>
+            This interactive demo persists state in <code class="bg-black/30 px-1 rounded">localStorage</code> for instant client-side testing. In production deployments, authentication tokens must use <code class="bg-black/30 px-1 rounded">HttpOnly</code> Secure cookies, OAuth2/JWT verification, and server-side RBAC middleware.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Auth Form Area -->
+    <div class="lg:w-7/12 flex items-center justify-center p-6 sm:p-10 lg:p-12 bg-slate-50 dark:bg-slate-950">
+      <div class="w-full max-w-xl">
+        <!-- Role Selector Tabs -->
+        <div class="mb-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+            1. Select Your Workspace Role
+          </label>
+          <div id="auth-role-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" data-role="student" onclick="AuthUI.selectRole('student')" class="role-pill active flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 font-semibold text-xs transition">
+              <i class="fa-solid fa-user-graduate text-lg mb-1"></i>
+              Student
+            </button>
+            <button type="button" data-role="mentor" onclick="AuthUI.selectRole('mentor')" class="role-pill flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-slate-600 dark:text-slate-400 font-semibold text-xs transition">
+              <i class="fa-solid fa-chalkboard-user text-lg mb-1"></i>
+              Mentor
+            </button>
+            <button type="button" data-role="admin" onclick="AuthUI.selectRole('admin')" class="role-pill flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-slate-600 dark:text-slate-400 font-semibold text-xs transition">
+              <i class="fa-solid fa-user-shield text-lg mb-1"></i>
+              Administrator
+            </button>
+            <button type="button" data-role="developer" onclick="AuthUI.selectRole('developer')" class="role-pill flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-slate-600 dark:text-slate-400 font-semibold text-xs transition">
+              <i class="fa-solid fa-terminal text-lg mb-1"></i>
+              Developer
+            </button>
+          </div>
+        </div>
+
+        <!-- Auth Mode Switcher (Login / Register / Reset) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
+            <div>
+              <h2 id="auth-form-heading" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Student Sign In</h2>
+              <p id="auth-form-subheading" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Access courses, book mentors, and earn XP.</p>
+            </div>
+            <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+              <button id="tab-login-btn" onclick="AuthUI.setMode('login')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">Login</button>
+              <button id="tab-register-btn" onclick="AuthUI.setMode('register')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Sign Up</button>
+            </div>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="login-form" onsubmit="AuthController.handleLogin(event)" class="space-y-4">
+            <!-- Auto-Filled Credential Status Banner -->
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
+                <i class="fa-solid fa-wand-magic-sparkles text-emerald-500"></i>
+                <span>Auto-filled <strong id="autofill-role-label" class="uppercase">STUDENT</strong> demo email & password. Ready to Sign In!</span>
+              </div>
+              <button type="button" onclick="AuthUI.fillDemoCredentials()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] shrink-0 transition">
+                Re-fill
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+                <input type="email" id="login-email" value="student@skillswap.io" required placeholder="student@skillswap.io" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Password</label>
+                <button type="button" onclick="AuthUI.setMode('forgot')" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Forgot password?</button>
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i class="fa-solid fa-key"></i>
+                </span>
+                <input type="password" id="login-password" value="password123" required placeholder="••••••••" class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
+                <button type="button" onclick="AuthUI.togglePassword('login-password', this)" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Show/Hide Password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="login-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+
+            <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+              <span>Sign In to Workspace</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form id="register-form" onsubmit="AuthController.handleRegister(event)" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+                <input type="text" id="reg-name" required placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Primary Skill / Focus</label>
+                <input type="text" id="reg-specialty" required placeholder="e.g., Full-Stack React, C++ DSA" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
+              <input type="email" id="reg-email" required placeholder="alex@domain.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password (min 6 chars)</label>
+                <div class="relative">
+                  <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                  <button type="button" onclick="AuthUI.togglePassword('reg-password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirm Password</label>
+                <input type="password" id="reg-confirm" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div id="register-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition">
+              Create Account & Claim 250 Welcome Credits
+            </button>
+          </form>
+
+          <!-- FORGOT PASSWORD FORM -->
+          <form id="forgot-form" onsubmit="AuthController.handleForgotPassword(event)" class="hidden space-y-4">
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Enter your registered email address for the selected role. We will verify your account and let you reset your demo password immediately.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Registered Email</label>
+              <input type="email" id="forgot-email" required placeholder="user@skillswap.io" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">New Password</label>
+              <input type="password" id="forgot-new-password" required minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="AuthUI.setMode('login')" class="w-1/3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Back</button>
+              <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition">Reset Password</button>
+            </div>
+          </form>
+
+          <!-- ONE-CLICK PERSISTENT DEMO ACCOUNTS -->
+          <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Instant Demo Access (One-Click)</span>
+              <button type="button" onclick="Store.resetDemoData()" class="text-[11px] text-indigo-500 hover:underline">Reset Demo DB</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="AuthController.quickDemoLogin('student')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-600 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-user-graduate text-indigo-500 group-hover:text-white"></i> Student
+              </button>
+              <button type="button" onclick="AuthController.quickDemoLogin('mentor')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-purple-600 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-chalkboard-user text-purple-500"></i> Mentor
+              </button>
+              <button type="button" onclick="AuthController.quickDemoLogin('admin')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-600 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-user-shield text-rose-500"></i> Admin
+              </button>
+              <button type="button" onclick="AuthController.quickDemoLogin('developer')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-600 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-terminal text-blue-500"></i> Developer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN AUTHENTICATED SAAS SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-50 dark:bg-slate-950">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="UI.toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden"></div>
+
+    <!-- Collapsible Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Brand Header -->
+      <div class="h-16 px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="Router.navigate('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <i class="fa-solid fa-code-branch text-sm"></i>
+          </div>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Skill<span class="text-indigo-500">Swap</span></span>
+        </div>
+        <button onclick="UI.toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Active Role Badge & User Mini Card -->
+      <div class="p-4 mx-4 mt-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-blue-500/10 border border-indigo-500/20">
+        <div class="flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow">ST</div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-user-name" class="text-sm font-bold text-slate-900 dark:text-white truncate">User Name</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sidebar-role-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-600 text-white">STUDENT</span>
+              <span id="sidebar-level-badge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lvl 1</span>
+            </div>
+          </div>
+        </div>
+        <!-- XP Progress Mini Bar -->
+        <div class="mt-3">
+          <div class="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <span id="sidebar-xp-text">0 XP</span>
+            <span id="sidebar-streak-text"><i class="fa-solid fa-fire text-amber-500"></i> 0d streak</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="sidebar-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 40%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Role-Based Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 px-4 py-4 space-y-1 overflow-y-auto"></nav>
+
+      <!-- Bottom Quick Role Switcher & Logout -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">Switch Demo Role</div>
+        <div class="grid grid-cols-4 gap-1 px-1">
+          <button onclick="AuthController.quickDemoLogin('student')" title="Student View" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs text-center transition"><i class="fa-solid fa-user-graduate"></i></button>
+          <button onclick="AuthController.quickDemoLogin('mentor')" title="Mentor View" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-purple-600 hover:text-white text-xs text-center transition"><i class="fa-solid fa-chalkboard-user"></i></button>
+          <button onclick="AuthController.quickDemoLogin('admin')" title="Admin View" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-xs text-center transition"><i class="fa-solid fa-user-shield"></i></button>
+          <button onclick="AuthController.quickDemoLogin('developer')" title="Developer View" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs text-center transition"><i class="fa-solid fa-terminal"></i></button>
+        </div>
+        <button onclick="AuthController.logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-600 dark:text-rose-400 hover:text-white font-semibold text-xs transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Sticky Header -->
+      <header class="sticky top-0 z-30 h-16 bg-white/85 dark:bg-slate-900/85 glass-panel border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="UI.toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="topbar-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Dashboard</h1>
+            <p id="topbar-subtitle" class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">Welcome back to SkillSwap</p>
+          </div>
+        </div>
+
+        <!-- Topbar Right Actions: Wallet, Theme Toggle, Profile -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Credit Wallet Pill -->
+          <button onclick="Router.navigate('wallet')" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs sm:text-sm transition" title="Open Credit Wallet">
+            <i class="fa-solid fa-coins text-amber-500"></i>
+            <span id="topbar-credits">250</span>
+            <span class="hidden md:inline text-xs font-medium opacity-80">Credits</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="ThemeManager.toggle()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Toggle Dark/Light Mode">
+            <i id="theme-icon" class="fa-solid fa-sun"></i>
+          </button>
+
+          <!-- Profile Shortcut -->
+          <button onclick="Router.navigate('profile')" class="flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <div id="topbar-avatar" class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 text-white text-xs font-bold flex items-center justify-center">U</div>
+            <span id="topbar-username" class="hidden md:inline text-xs font-semibold text-slate-700 dark:text-slate-200">Profile</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="view-container" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto fade-in"></main>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ARCHITECTURE ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. STATE STORE & SEED DATA (LocalStorage Persistence + Backend-Ready Schema)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'skillswap_enterprise_v2';
+
+    const DEFAULT_DATA = {
+      users: [
+        {
+          id: 'u-student-1',
+          name: 'Aarav Sharma',
+          email: 'student@skillswap.io',
+          password: 'password123',
+          role: 'student',
+          specialty: 'Full-Stack Web & Algorithms',
+          credits: 250,
+          xp: 1450,
+          streak: 9,
+          status: 'active',
+          bio: 'Computer Science undergrad passionate about React, Python, and competitive programming.',
+          completedLessons: ['html-1', 'css-1', 'js-1', 'py-1', 'dsa-1'],
+          badges: ['first_blood', 'streak_7', 'mentor_mentee', 'playground_builder'],
+          joinedAt: '2026-01-12'
+        },
+        {
+          id: 'u-mentor-1',
+          name: 'Dr. Elena Rostova',
+          email: 'mentor@skillswap.io',
+          password: 'password123',
+          role: 'mentor',
+          specialty: 'Distributed Systems, C++ & System Design',
+          credits: 680,
+          xp: 4820,
+          streak: 24,
+          status: 'active',
+          rating: 4.95,
+          reviewsCount: 42,
+          bio: 'Principal Software Engineer & Mentor helping developers master low-latency C++, DSA, and architecture.',
+          completedLessons: ['cpp-1', 'dsa-1', 'db-1', 'interview-1'],
+          badges: ['top_mentor', 'streak_7', 'grandmaster', 'architect'],
+          joinedAt: '2025-09-04'
+        },
+        {
+          id: 'u-admin-1',
+          name: 'Marcus Vance',
+          email: 'admin@skillswap.io',
+          password: 'password123',
+          role: 'admin',
+          specialty: 'Platform Governance & Trust Safety',
+          credits: 1000,
+          xp: 6200,
+          streak: 31,
+          status: 'active',
+          bio: 'Lead Platform Administrator overseeing curriculum quality, mentor verification, and credit economy health.',
+          completedLessons: [],
+          badges: ['guardian', 'architect'],
+          joinedAt: '2025-06-01'
+        },
+        {
+          id: 'u-dev-1',
+          name: 'Kiran Patel',
+          email: 'dev@skillswap.io',
+          password: 'password123',
+          role: 'developer',
+          specialty: 'Competitive Programming, Rust & WebAssembly',
+          credits: 340,
+          xp: 3190,
+          streak: 15,
+          status: 'active',
+          bio: 'Open-source contributor and competitive programmer solving daily graph & dynamic programming challenges.',
+          completedLessons: ['c-1', 'cpp-1', 'java-1', 'dsa-1', 'cp-1', 'interview-1'],
+          badges: ['first_blood', 'arena_champion', 'streak_7', 'playground_builder'],
+          joinedAt: '2025-11-18'
+        },
+        {
+          id: 'u-mentor-2',
+          name: 'Sophia Chen',
+          email: 'sophia@skillswap.io',
+          password: 'password123',
+          role: 'mentor',
+          specialty: 'Modern Frontend, TypeScript & UI Engineering',
+          credits: 510,
+          xp: 3900,
+          streak: 18,
+          status: 'active',
+          rating: 4.9,
+          reviewsCount: 29,
+          bio: 'Staff Frontend Architect teaching design systems, CSS architecture, and performance optimization.',
+          completedLessons: ['html-1', 'css-1', 'js-1', 'web-1'],
+          badges: ['top_mentor', 'playground_builder'],
+          joinedAt: '2025-10-10'
+        }
+      ],
+      skills: [
+        {
+          id: 'sk-1',
+          title: 'Dynamic Programming & Graph Mastery',
+          category: 'DSA & Algorithms',
+          mentorId: 'u-mentor-1',
+          mentorName: 'Dr. Elena Rostova',
+          cost: 45,
+          duration: '60 mins',
+          level: 'Intermediate',
+          rating: 4.95,
+          studentsEnrolled: 128,
+          description: 'Master memoization, tabulation, Dijkstra, and topological sort with live whiteboard coding.'
+        },
+        {
+          id: 'sk-2',
+          title: 'Modern Full-Stack Architecture (React + Node)',
+          category: 'Web Development',
+          mentorId: 'u-mentor-2',
+          mentorName: 'Sophia Chen',
+          cost: 40,
+          duration: '60 mins',
+          level: 'All Levels',
+          rating: 4.9,
+          studentsEnrolled: 215,
+          description: 'Build production-ready APIs, state machines, and responsive SaaS interfaces from scratch.'
+        },
+        {
+          id: 'sk-3',
+          title: 'High-Performance C++20 & Memory Management',
+          category: 'Systems & C++',
+          mentorId: 'u-mentor-1',
+          mentorName: 'Dr. Elena Rostova',
+          cost: 55,
+          duration: '75 mins',
+          level: 'Advanced',
+          rating: 4.98,
+          studentsEnrolled: 84,
+          description: 'Deep dive into smart pointers, move semantics, lock-free queues, and cache locality.'
+        },
+        {
+          id: 'sk-4',
+          title: 'SQL Query Tuning & Database Indexing',
+          category: 'Databases',
+          mentorId: 'u-mentor-2',
+          mentorName: 'Sophia Chen',
+          cost: 35,
+          duration: '45 mins',
+          level: 'Intermediate',
+          rating: 4.85,
+          studentsEnrolled: 97,
+          description: 'Eliminate N+1 queries, master B-Tree/GIN indexes, and design normalized schemas.'
+        },
+        {
+          id: 'sk-5',
+          title: 'FAANG Mock Coding Interview & Feedback',
+          category: 'Interview Prep',
+          mentorId: 'u-mentor-1',
+          mentorName: 'Dr. Elena Rostova',
+          cost: 60,
+          duration: '60 mins',
+          level: 'All Levels',
+          rating: 5.0,
+          studentsEnrolled: 164,
+          description: 'Realistic 45-min algorithmic interview followed by 15-min rubric breakdown and roadmap.'
+        },
+        {
+          id: 'sk-6',
+          title: 'Python Automation, AsyncIO & FastAPI',
+          category: 'Python',
+          mentorId: 'u-mentor-2',
+          mentorName: 'Sophia Chen',
+          cost: 30,
+          duration: '50 mins',
+          level: 'Beginner',
+          rating: 4.88,
+          studentsEnrolled: 192,
+          description: 'Write clean, typed Python services with async concurrency and automated test suites.'
+        }
+      ],
+      bookings: [
+        {
+          id: 'bk-101',
+          skillId: 'sk-1',
+          skillTitle: 'Dynamic Programming & Graph Mastery',
+          studentId: 'u-student-1',
+          studentName: 'Aarav Sharma',
+          mentorId: 'u-mentor-1',
+          mentorName: 'Dr. Elena Rostova',
+          dateTime: new Date(Date.now() + 48 * 3600 * 1000).toISOString(), // >24h from now
+          cost: 45,
+          status: 'confirmed',
+          notes: 'Focus on tree DP and shortest paths'
+        },
+        {
+          id: 'bk-102',
+          skillId: 'sk-2',
+          skillTitle: 'Modern Full-Stack Architecture (React + Node)',
+          studentId: 'u-student-1',
+          studentName: 'Aarav Sharma',
+          mentorId: 'u-mentor-2',
+          mentorName: 'Sophia Chen',
+          dateTime: new Date(Date.now() + 8 * 3600 * 1000).toISOString(), // <24h from now
+          cost: 40,
+          status: 'confirmed',
+          notes: 'Reviewing JWT auth flow'
+        }
+      ],
+      transactions: [
+        {
+          id: 'tx-1',
+          userId: 'u-student-1',
+          type: 'credit',
+          amount: 250,
+          title: 'Welcome Bonus Credits',
+          date: '2026-12-01 09:00'
+        },
+        {
+          id: 'tx-2',
+          userId: 'u-student-1',
+          type: 'debit',
+          amount: 45,
+          title: 'Booked: Dynamic Programming & Graph Mastery',
+          date: '2026-12-12 14:20'
+        },
+        {
+          id: 'tx-3',
+          userId: 'u-student-1',
+          type: 'credit',
+          amount: 85,
+          title: 'Completed Daily Coding Streak & Quiz Bonus',
+          date: '2026-12-13 18:45'
+        },
+        {
+          id: 'tx-4',
+          userId: 'u-mentor-1',
+          type: 'credit',
+          amount: 45,
+          title: 'Session Escrow: Aarav Sharma',
+          date: '2026-12-12 14:20'
+        }
+      ],
+      reviews: [
+        {
+          id: 'rev-1',
+          mentorId: 'u-mentor-1',
+          studentName: 'Aarav Sharma',
+          course: 'Dynamic Programming & Graph Mastery',
+          rating: 5,
+          comment: 'Elena explained state transitions with crystal clarity. Solved 3 LeetCode Hards right after!',
+          date: '2 days ago'
+        },
+        {
+          id: 'rev-2',
+          mentorId: 'u-mentor-1',
+          studentName: 'Kiran Patel',
+          course: 'High-Performance C++20 & Memory Management',
+          rating: 5,
+          comment: 'Incredible deep dive into std::move and memory alignment. Worth every credit.',
+          date: '5 days ago'
+        }
+      ],
+      categories: [
+        'DSA & Algorithms', 'Web Development', 'Systems & C++', 'Databases', 'Interview Prep', 'Python', 'Java & Enterprise'
+      ],
+      reports: [
+        {
+          id: 'rep-1',
+          reporter: 'Aarav Sharma',
+          target: 'Session #bk-098 Audio Lag',
+          severity: 'Low',
+          status: 'Resolved',
+          date: '2026-12-11'
+        },
+        {
+          id: 'rep-2',
+          reporter: 'Automated Anti-Cheat',
+          target: 'Arena Match #8821 Paste Spike',
+          severity: 'Medium',
+          status: 'Under Review',
+          date: '2026-12-14'
+        }
+      ],
+      auditLogs: [
+        { id: 'log-1', actor: 'Dr. Elena Rostova', action: 'Published new course: High-Performance C++20', time: '14 mins ago' },
+        { id: 'log-2', actor: 'Aarav Sharma', action: 'Booked mentor session (45 Credits)', time: '1 hour ago' },
+        { id: 'log-3', actor: 'Kiran Patel', action: 'Won 1v1 Coding Duel (+120 XP)', time: '3 hours ago' },
+        { id: 'log-4', actor: 'Marcus Vance', action: 'Verified mentor credentials for Sophia Chen', time: 'Yesterday' }
+      ],
+      savedProjects: [
+        {
+          id: 'proj-default-1',
+          name: 'Neon Gradient Counter App',
+          updatedAt: '2026-12-13',
+          html: `<div class="card">\n  <span class="badge">SkillSwap Live Sandbox</span>\n  <h1>Interactive Counter</h1>\n  <p id="count">0</p>\n  <div class="btn-group">\n    <button onclick="change(-1)">- Decrement</button>\n    <button class="primary" onclick="change(1)">+ Increment</button>\n  </div>\n</div>`,
+          css: `body {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  background: #0f172a;\n  font-family: system-ui, sans-serif;\n  color: #f8fafc;\n}\n.card {\n  background: #1e293b;\n  border: 1px solid #334155;\n  padding: 2rem;\n  border-radius: 1.25rem;\n  text-align: center;\n  box-shadow: 0 20px 35px rgba(0,0,0,0.4);\n}\n.badge {\n  background: rgba(99, 102, 241, 0.2);\n  color: #a5b4fc;\n  padding: 4px 12px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n}\n#count {\n  font-size: 3.5rem;\n  font-weight: 800;\n  margin: 1rem 0;\n  color: #818cf8;\n}\n.btn-group { display: flex; gap: 10px; justify-content: center; }\nbutton {\n  padding: 10px 18px;\n  border-radius: 10px;\n  border: 1px solid #475569;\n  background: #334155;\n  color: white;\n  cursor: pointer;\n  font-weight: 600;\n}\nbutton.primary {\n  background: linear-gradient(135deg, #6366f1, #8b5cf6);\n  border: none;\n}`,
+          js: `let value = 0;\nfunction change(delta) {\n  value += delta;\n  const el = document.getElementById('count');\n  el.textContent = value;\n  el.style.color = value >= 0 ? '#818cf8' : '#f43f5e';\n}`
+        }
+      ],
+      currentUserId: null
+    };
+
+    const Store = {
+      data: null,
+      init() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            this.data = JSON.parse(raw);
+          } catch (e) {
+            this.data = structuredClone(DEFAULT_DATA);
+          }
+        } else {
+          this.data = structuredClone(DEFAULT_DATA);
+          this.save();
+        }
+      },
+      save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      },
+      getCurrentUser() {
+        if (!this.data.currentUserId) return null;
+        return this.data.users.find(u => u.id === this.data.currentUserId) || null;
+      },
+      updateUser(userId, patch) {
+        const idx = this.data.users.findIndex(u => u.id === userId);
+        if (idx !== -1) {
+          this.data.users[idx] = { ...this.data.users[idx], ...patch };
+          this.save();
+        }
+      },
+      addTransaction(userId, type, amount, title) {
+        this.data.transactions.unshift({
+          id: 'tx-' + Date.now() + Math.floor(Math.random() * 99),
+          userId,
+          type,
+          amount,
+          title,
+          date: new Date().toLocaleString([], { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        });
+        this.save();
+      },
+      addAuditLog(actor, action) {
+        this.data.auditLogs.unshift({
+          id: 'log-' + Date.now(),
+          actor,
+          action,
+          time: 'Just now'
+        });
+        if (this.data.auditLogs.length > 25) this.data.auditLogs.pop();
+        this.save();
+      },
+      resetDemoData() {
+        localStorage.removeItem(STORAGE_KEY);
+        this.data = structuredClone(DEFAULT_DATA);
+        this.save();
+        UI.toast('Demo database reset to default state.', 'info');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. CURRICULUM DATA (All 12 Required Coding & CS Tracks)
+     * ============================================================================
+     */
+    const CODING_TRACKS = [
+      {
+        id: 'html-1',
+        title: 'HTML5 Semantic Architecture',
+        category: 'Frontend',
+        icon: 'fa-brands fa-html5',
+        color: 'text-orange-500',
+        difficulty: 'Beginner',
+        xp: 100,
+        summary: 'Semantic landmarks (<header>, <main>, <article>), accessible ARIA attributes, forms, and SEO meta structure.',
+        codeExample: `<article aria-labelledby="post-title">\n  <header>\n    <h2 id="post-title">Semantic HTML5</h2>\n    <time datetime="2026-12-14">Dec 14, 2026</time>\n  </header>\n  <p>Improves screen-reader accessibility and search indexing.</p>\n</article>`,
+        quizQuestion: 'Which HTML5 tag is best suited for self-contained syndicated content like a blog post?',
+        quizOptions: ['<div>', '<article>', '<span>', '<section>'],
+        quizAnswer: 1
+      },
+      {
+        id: 'css-1',
+        title: 'CSS3 Grid, Flexbox & Variables',
+        category: 'Frontend',
+        icon: 'fa-brands fa-css3-alt',
+        color: 'text-blue-500',
+        difficulty: 'Beginner',
+        xp: 120,
+        summary: 'Responsive 2D CSS Grid layouts, Flexbox alignment, custom properties (--vars), and smooth keyframe animations.',
+        codeExample: `:root {\n  --accent: #6366f1;\n}\n.dashboard-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n  gap: 1.25rem;\n}`,
+        quizQuestion: 'Which CSS Grid function creates responsive columns without media queries?',
+        quizOptions: ['repeat(auto-fit, minmax(260px, 1fr))', 'flex-wrap: wrap', 'grid-auto-flow: dense', 'align-items: stretch'],
+        quizAnswer: 0
+      },
+      {
+        id: 'js-1',
+        title: 'Modern JavaScript (ES2026+ & Async)',
+        category: 'Frontend',
+        icon: 'fa-brands fa-js',
+        color: 'text-amber-400',
+        difficulty: 'Intermediate',
+        xp: 150,
+        summary: 'Closures, Promises, async/await concurrency, event loop microtasks, destructuring, and ES modules.',
+        codeExample: `async function fetchProfile(userId) {\n  try {\n    const res = await fetch(\`/api/users/\${userId}\`);\n    if (!res.ok) throw new Error('Network error');\n    return await res.json();\n  } catch (err) {\n    console.error('Handled:', err.message);\n  }\n}`,
+        quizQuestion: 'Where are Promise .then() callbacks queued in the JavaScript runtime?',
+        quizOptions: ['Macrotask Queue', 'Microtask Queue', 'Call Stack', 'WebAssembly Heap'],
+        quizAnswer: 1
+      },
+      {
+        id: 'c-1',
+        title: 'C Programming & Pointers',
+        category: 'Systems',
+        icon: 'fa-solid fa-microchip',
+        color: 'text-sky-500',
+        difficulty: 'Intermediate',
+        xp: 160,
+        summary: 'Manual memory allocation (malloc/free), pointer arithmetic, structs, bit manipulation, and stack vs heap.',
+        codeExample: `#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int *arr = (int*)malloc(3 * sizeof(int));\n    for(int i = 0; i < 3; i++) *(arr + i) = (i + 1) * 10;\n    printf("Second element: %d\\n", arr[1]);\n    free(arr);\n    return 0;\n}`,
+        quizQuestion: 'What happens if dynamically allocated memory in C is never passed to free()?',
+        quizOptions: ['Automatic GC cleans it', 'Memory leak occurs', 'Stack overflow immediately', 'Undefined syntax error'],
+        quizAnswer: 1
+      },
+      {
+        id: 'cpp-1',
+        title: 'C++20 STL & RAII',
+        category: 'Systems',
+        icon: 'fa-solid fa-code',
+        color: 'text-indigo-400',
+        difficulty: 'Advanced',
+        xp: 200,
+        summary: 'Smart pointers (unique_ptr, shared_ptr), STL containers, move semantics, templates, and O(N log N) sorting.',
+        codeExample: `#include <iostream>\n#include <vector>\n#include <memory>\n#include <algorithm>\n\nint main() {\n    auto ptr = std::make_unique<std::vector<int>>(std::initializer_list<int>{5, 1, 4, 2});\n    std::sort(ptr->begin(), ptr->end());\n    std::cout << "Min: " << (*ptr)[0] << "\\n";\n}`,
+        quizQuestion: 'Which C++ smart pointer enforces exclusive ownership of a heap resource?',
+        quizOptions: ['std::shared_ptr', 'std::weak_ptr', 'std::unique_ptr', 'std::auto_ptr'],
+        quizAnswer: 2
+      },
+      {
+        id: 'java-1',
+        title: 'Java OOP, Streams & Concurrency',
+        category: 'Enterprise',
+        icon: 'fa-brands fa-java',
+        color: 'text-rose-500',
+        difficulty: 'Intermediate',
+        xp: 170,
+        summary: 'JVM architecture, SOLID principles, Collections framework, Functional Streams API, and Virtual Threads.',
+        codeExample: `import java.util.List;\n\npublic class StreamDemo {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);\n        int evenSum = nums.stream()\n            .filter(n -> n % 2 == 0)\n            .mapToInt(Integer::intValue)\n            .sum();\n        System.out.println("Even Sum: " + evenSum);\n    }\n}`,
+        quizQuestion: 'What is the time complexity of HashMap.get() in Java on average?',
+        quizOptions: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
+        quizAnswer: 0
+      },
+      {
+        id: 'py-1',
+        title: 'Pythonic Engineering & Generators',
+        category: 'Backend & AI',
+        icon: 'fa-brands fa-python',
+        color: 'text-emerald-400',
+        difficulty: 'Beginner',
+        xp: 140,
+        summary: 'List/dict comprehensions, decorators, lazy generators (yield), type hints, and FastAPI microservices.',
+        codeExample: `def fibonacci_gen(limit: int):\n    a, b = 0, 1\n    for _ in range(limit):\n        yield a\n        a, b = b, a + b\n\nprint(list(fibonacci_gen(7)))  # [0, 1, 1, 2, 3, 5, 8]`,
+        quizQuestion: 'Why are Python generators memory-efficient for huge sequences?',
+        quizOptions: ['They store values on disk', 'They yield items lazily one at a time', 'They compress integers to 2 bits', 'They run in C++ threads'],
+        quizAnswer: 1
+      },
+      {
+        id: 'dsa-1',
+        title: 'Data Structures & Algorithms (DSA)',
+        category: 'Core CS',
+        icon: 'fa-solid fa-diagram-project',
+        color: 'text-purple-400',
+        difficulty: 'Advanced',
+        xp: 250,
+        summary: 'Trees, Graphs (BFS/DFS), Heaps, Tries, Sliding Window, Two Pointers, and Dynamic Programming.',
+        codeExample: `// Two-Sum in O(N) Time using Hash Map\nfunction twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const diff = target - nums[i];\n    if (seen.has(diff)) return [seen.get(diff), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}`,
+        quizQuestion: 'Which traversal of a Binary Search Tree yields elements in sorted ascending order?',
+        quizOptions: ['Pre-order', 'In-order', 'Post-order', 'Level-order'],
+        quizAnswer: 1
+      },
+      {
+        id: 'web-1',
+        title: 'Full-Stack Web Development & Security',
+        category: 'Web',
+        icon: 'fa-solid fa-globe',
+        color: 'text-cyan-400',
+        difficulty: 'Intermediate',
+        xp: 180,
+        summary: 'REST & GraphQL APIs, HttpOnly JWT sessions, CORS, XSS/CSRF prevention, caching headers, and WebSockets.',
+        codeExample: `// Secure Express-style Auth Cookie Config\nres.cookie('session_token', signedJwt, {\n  httpOnly: true,\n  secure: true,\n  sameSite: 'Strict',\n  maxAge: 24 * 60 * 60 * 1000\n});`,
+        quizQuestion: 'Which cookie flag prevents client-side JavaScript from reading session tokens via document.cookie?',
+        quizOptions: ['SameSite', 'HttpOnly', 'Path=/', 'Partitioned'],
+        quizAnswer: 1
+      },
+      {
+        id: 'db-1',
+        title: 'Database Management (SQL & NoSQL)',
+        category: 'Data',
+        icon: 'fa-solid fa-database',
+        color: 'text-amber-500',
+        difficulty: 'Intermediate',
+        xp: 175,
+        summary: 'ACID transactions, B-Tree indexing, query execution plans (EXPLAIN ANALYZE), joins, and document modeling.',
+        codeExample: `SELECT m.name AS mentor_name, COUNT(b.id) AS total_sessions\nFROM users m\nJOIN bookings b ON m.id = b.mentor_id\nWHERE b.status = 'confirmed'\nGROUP BY m.id, m.name\nHAVING COUNT(b.id) >= 5\nORDER BY total_sessions DESC;`,
+        quizQuestion: 'Which ACID property guarantees that a committed transaction persists even after a power loss?',
+        quizOptions: ['Atomicity', 'Consistency', 'Isolation', 'Durability'],
+        quizAnswer: 3
+      },
+      {
+        id: 'cp-1',
+        title: 'Competitive Programming Tactics',
+        category: 'Algorithms',
+        icon: 'fa-solid fa-trophy',
+        color: 'text-yellow-400',
+        difficulty: 'Advanced',
+        xp: 240,
+        summary: 'Binary search on answer, Segment Trees, Disjoint Set Union (DSU), modular exponentiation, and fast I/O.',
+        codeExample: `// Binary Exponentiation: (base^exp) % mod in O(log exp)\nfunction modPow(base, exp, mod) {\n  let result = 1n;\n  base = BigInt(base) % BigInt(mod);\n  let e = BigInt(exp);\n  while (e > 0n) {\n    if (e % 2n === 1n) result = (result * base) % BigInt(mod);\n    base = (base * base) % BigInt(mod);\n    e /= 2n;\n  }\n  return Number(result);\n}`,
+        quizQuestion: 'Roughly how many elementary operations can a standard C++ solution execute within a 1-second time limit?',
+        quizOptions: ['~10^4', '~10^6', '~10^8', '~10^12'],
+        quizAnswer: 2
+      },
+      {
+        id: 'interview-1',
+        title: 'Coding Interview & System Design Prep',
+        category: 'Career',
+        icon: 'fa-solid fa-briefcase',
+        color: 'text-fuchsia-400',
+        difficulty: 'All Levels',
+        xp: 220,
+        summary: 'UMPIRE problem-solving framework, Big-O trade-offs, load balancers, consistent hashing, and rate limiters.',
+        codeExample: `// Token Bucket Rate Limiter Sketch\nclass RateLimiter {\n  constructor(capacity, refillPerSec) {\n    this.capacity = capacity;\n    this.tokens = capacity;\n    this.refillPerSec = refillPerSec;\n    this.lastRefill = Date.now();\n  }\n  allow() {\n    const now = Date.now();\n    this.tokens = Math.min(this.capacity, this.tokens + ((now - this.lastRefill) / 1000) * this.refillPerSec);\n    this.lastRefill = now;\n    if (this.tokens >= 1) { this.tokens -= 1; return true; }\n    return false;\n  }\n}`,
+        quizQuestion: 'Which load-balancing strategy minimizes cache misses when distributed cache nodes are added or removed?',
+        quizOptions: ['Random Selection', 'Round Robin', 'Consistent Hashing', 'Least Connections'],
+        quizAnswer: 2
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. GAMIFICATION & PLAYGROUND PRESETS
+     * ============================================================================
+     */
+    const BADGES_CATALOG = [
+      { id: 'first_blood', name: 'First Compile', icon: 'fa-solid fa-bolt', color: 'from-amber-400 to-orange-500', desc: 'Completed your first coding lesson or challenge' },
+      { id: 'streak_7', name: '7-Day Inferno', icon: 'fa-solid fa-fire', color: 'from-rose-500 to-red-600', desc: 'Maintained a 7+ day continuous coding streak' },
+      { id: 'mentor_mentee', name: 'Skill Swapper', icon: 'fa-solid fa-handshake', color: 'from-indigo-500 to-blue-600', desc: 'Participated in a live 1-on-1 SkillSwap session' },
+      { id: 'playground_builder', name: 'Sandbox Architect', icon: 'fa-solid fa-cubes', color: 'from-emerald-400 to-teal-600', desc: 'Built and saved a live project in the Playground' },
+      { id: 'arena_champion', name: 'Arena Duelist', icon: 'fa-solid fa-swords', color: 'from-purple-500 to-fuchsia-600', desc: 'Defeated an opponent in the 1v1 Coding Battle Arena' },
+      { id: 'top_mentor', name: 'Master Mentor', icon: 'fa-solid fa-award', color: 'from-yellow-400 to-amber-600', desc: 'Achieved 4.9+ star rating across student sessions' },
+      { id: 'grandmaster', name: 'Algorithm Grandmaster', icon: 'fa-solid fa-crown', color: 'from-violet-500 to-indigo-700', desc: 'Earned over 3,000 cumulative platform XP' },
+      { id: 'guardian', name: 'Platform Guardian', icon: 'fa-solid fa-shield-halved', color: 'from-slate-600 to-slate-800', desc: 'Trusted administrator & community steward' }
+    ];
+
+    const ARENA_CHALLENGES = [
+      {
+        id: 'ar-1',
+        title: 'Valid Palindrome Alphanumeric',
+        difficulty: 'Easy',
+        xpReward: 120,
+        creditReward: 15,
+        prompt: 'Write a function `solve(str)` that returns `true` if `str` is a palindrome after converting uppercase letters to lowercase and removing all non-alphanumeric characters; otherwise `false`.',
+        starterCode: `function solve(str) {\n  // Clean non-alphanumeric chars and check palindrome\n  const clean = str.toLowerCase().replace(/[^a-z0-9]/g, '');\n  return clean === clean.split('').reverse().join('');\n}`,
+        tests: [
+          { input: '"A man, a plan, a canal: Panama"', expected: true },
+          { input: '"race a car"', expected: false },
+          { input: '" "', expected: true }
+        ]
+      },
+      {
+        id: 'ar-2',
+        title: 'Maximum Subarray Sum (Kadane’s Algorithm)',
+        difficulty: 'Medium',
+        xpReward: 180,
+        creditReward: 25,
+        prompt: 'Write a function `solve(nums)` that finds the contiguous subarray (containing at least one number) which has the largest sum and returns its sum.',
+        starterCode: `function solve(nums) {\n  // Implement Kadane's O(N) algorithm\n  let maxSoFar = nums[0];\n  let current = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    current = Math.max(nums[i], current + nums[i]);\n    maxSoFar = Math.max(maxSoFar, current);\n  }\n  return maxSoFar;\n}`,
+        tests: [
+          { input: '[-2,1,-3,4,-1,2,1,-5,4]', expected: 6 },
+          { input: '[1]', expected: 1 },
+          { input: '[5,4,-1,7,8]', expected: 23 }
+        ]
+      },
+      {
+        id: 'ar-3',
+        title: 'Balanced Brackets Validator',
+        difficulty: 'Medium',
+        xpReward: 160,
+        creditReward: 20,
+        prompt: 'Write a function `solve(s)` containing just `(`, `)`, `{`, `}`, `[` and `]`, and return `true` if the input string is valid.',
+        starterCode: `function solve(s) {\n  const stack = [];\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  for (const ch of s) {\n    if (ch === '(' || ch === '[' || ch === '{') stack.push(ch);\n    else if (stack.pop() !== pairs[ch]) return false;\n  }\n  return stack.length === 0;\n}`,
+        tests: [
+          { input: '"()[]{}"', expected: true },
+          { input: '"([)]"', expected: false },
+          { input: '"{[]}"', expected: true }
+        ]
+      }
+    ];
+
+    const PLAYGROUND_SAMPLES = [
+      {
+        name: 'Interactive Counter Card',
+        html: DEFAULT_DATA.savedProjects[0].html,
+        css: DEFAULT_DATA.savedProjects[0].css,
+        js: DEFAULT_DATA.savedProjects[0].js
+      },
+      {
+        name: 'Sorting Visualizer (Bubble Sort)',
+        html: `<div class="wrap">\n  <h2>Bubble Sort Visualizer</h2>\n  <div id="bars" class="bars"></div>\n  <button onclick="runSort()">Animate Sort</button>\n  <button onclick="resetBars()">Shuffle</button>\n</div>`,
+        css: `body { background:#090d16; color:#fff; font-family:Inter,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; }\n.wrap { text-align:center; width:90%; max-width:460px; }\n.bars { display:flex; align-items:flex-end; justify-content:center; gap:6px; height:180px; background:#111827; padding:16px; border-radius:14px; margin:16px 0; border:1px solid #1f2937; }\n.bar { flex:1; background:linear-gradient(180deg,#818cf8,#4f46e5); border-radius:6px 6px 0 0; transition:height 0.15s, background 0.15s; }\nbutton { background:#4f46e5; color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:600; cursor:pointer; margin:0 4px; }`,
+        js: `let arr = [45, 90, 25, 70, 35, 85, 15, 60, 50];\nfunction render(active = []) {\n  const box = document.getElementById('bars');\n  box.innerHTML = arr.map((v, i) => \`<div class="bar" style="height:\${v}%; background:\${active.includes(i)?'#f43f5e':''}"></div>\`).join('');\n}\nfunction resetBars() {\n  arr = Array.from({length: 9}, () => Math.floor(Math.random()*80)+15);\n  render();\n}\nasync function runSort() {\n  for (let i = 0; i < arr.length; i++) {\n    for (let j = 0; j < arr.length - i - 1; j++) {\n      render([j, j+1]);\n      await new Promise(r => setTimeout(r, 140));\n      if (arr[j] > arr[j+1]) [arr[j], arr[j+1]] = [arr[j+1], arr[j]];\n    }\n  }\n  render();\n}\nresetBars();`
+      },
+      {
+        name: 'Interactive Task & Sprint Board',
+        html: `<div class="app">\n  <h3>Sprint Todo List</h3>\n  <div class="row">\n    <input id="inp" placeholder="Add algorithm task..." />\n    <button onclick="add()">Add</button>\n  </div>\n  <ul id="list"></ul>\n</div>`,
+        css: `body { background:#0f172a; color:#f8fafc; font-family:sans-serif; display:grid; place-items:center; min-height:100vh; margin:0; }\n.app { background:#1e293b; padding:24px; border-radius:16px; width:340px; border:1px solid #334155; }\n.row { display:flex; gap:8px; }\ninput { flex:1; padding:9px 12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; }\nbutton { background:#6366f1; color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; }\nul { list-style:none; padding:0; margin-top:16px; display:flex; flex-direction:column; gap:8px; }\nli { background:#0f172a; padding:10px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:14px; cursor:pointer; }\nli.done { text-decoration:line-through; opacity:0.55; }`,
+        js: `const items = [{text:'Solve Graph BFS', done:true}, {text:'Book Mentor Session', done:false}];\nfunction draw() {\n  document.getElementById('list').innerHTML = items.map((it, idx) =>\n    \`<li class="\${it.done?'done':''}" onclick="toggle(\${idx})">\${it.text}<span>\${it.done?'✓':'○'}</span></li>\`\n  ).join('');\n}\nfunction add() {\n  const inp = document.getElementById('inp');\n  if (!inp.value.trim()) return;\n  items.push({text: inp.value.trim(), done: false});\n  inp.value = '';\n  draw();\n}\nfunction toggle(i) { items[i].done = !items[i].done; draw(); }\ndraw();`
+      }
+    ];
+
+    const TIMED_QUIZ_QUESTIONS = [
+      { q: 'What is the worst-case time complexity of QuickSort?', opts: ['O(N log N)', 'O(N²)', 'O(N)', 'O(log N)'], ans: 1 },
+      { q: 'Which HTTP status code indicates "Too Many Requests" (Rate Limited)?', opts: ['401', '403', '429', '503'], ans: 2 },
+      { q: 'In SQL, which clause filters rows AFTER aggregation (GROUP BY)?', opts: ['WHERE', 'HAVING', 'DISTINCT', 'ORDER BY'], ans: 1 },
+      { q: 'Which data structure is used to implement Breadth-First Search (BFS)?', opts: ['Stack', 'Priority Queue', 'FIFO Queue', 'Disjoint Set'], ans: 2 },
+      { q: 'What does CSS `box-sizing: border-box` include inside an element’s declared width?', opts: ['Margin only', 'Padding & Border', 'Outline & Shadow', 'Scrollbars only'], ans: 1 }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. THEME & UI HELPERS (Toasts, Modals, Sidebar, Shell Sync)
+     * ============================================================================
+     */
+    const ThemeManager = {
+      init() {
+        const saved = localStorage.getItem('skillswap_theme') || 'dark';
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+        this.syncIcon();
+      },
+      toggle() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('skillswap_theme', isDark ? 'dark' : 'light');
+        this.syncIcon();
+      },
+      syncIcon() {
+        const icon = document.getElementById('theme-icon');
+        if (!icon) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-indigo-600';
+      }
+    };
+
+    const UI = {
+      toast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          info: 'bg-indigo-600 text-white border-indigo-500',
+          warning: 'bg-amber-500 text-slate-950 border-amber-400'
+        };
+        const icons = {
+          success: 'fa-circle-check',
+          error: 'fa-circle-exclamation',
+          info: 'fa-circle-info',
+          warning: 'fa-triangle-exclamation'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold fade-in ${colors[type] || colors.info}`;
+        el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${message}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      },
+      openModal(title, htmlContent) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = htmlContent;
+        const backdrop = document.getElementById('custom-modal-backdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      },
+      closeModal() {
+        const backdrop = document.getElementById('custom-modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      },
+      toggleSidebar(open) {
+        const sb = document.getElementById('app-sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sb.classList.remove('-translate-x-full');
+          bd.classList.remove('hidden');
+        } else {
+          sb.classList.add('-translate-x-full');
+          bd.classList.add('hidden');
+        }
+      },
+      syncShellHeader() {
+        const user = Store.getCurrentUser();
+        if (!user) return;
+        const initials = user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        const level = Math.floor(user.xp / 500) + 1;
+        const xpProgress = Math.round(((user.xp % 500) / 500) * 100);
+
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('topbar-avatar').textContent = initials;
+        document.getElementById('sidebar-user-name').textContent = user.name;
+        document.getElementById('topbar-username').textContent = user.name.split(' ')[0];
+        document.getElementById('topbar-credits').textContent = user.credits;
+
+        const roleColors = {
+          student: 'bg-indigo-600',
+          mentor: 'bg-purple-600',
+          admin: 'bg-rose-600',
+          developer: 'bg-blue-600'
+        };
+        const badge = document.getElementById('sidebar-role-badge');
+        badge.textContent = user.role.toUpperCase();
+        badge.className = `inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-white ${roleColors[user.role] || 'bg-indigo-600'}`;
+
+        document.getElementById('sidebar-level-badge').textContent = `Lvl ${level}`;
+        document.getElementById('sidebar-xp-text').textContent = `${user.xp.toLocaleString()} XP`;
+        document.getElementById('sidebar-streak-text').innerHTML = `<i class="fa-solid fa-fire text-amber-500"></i> ${user.streak}d streak`;
+        document.getElementById('sidebar-xp-bar').style.width = `${xpProgress}%`;
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. AUTHENTICATION UI & ROLE-BASED ACCESS CONTROL (RBAC)
+     * ============================================================================
+     */
+    const AuthUI = {
+      selectedRole: 'student',
+      mode: 'login',
+      roleMeta: {
+        student: {
+          title: 'Student Workspace',
+          sub: 'Browse skills, book mentors, learn coding, and earn XP.',
+          demoEmail: 'student@skillswap.io',
+          demoPassword: 'password123'
+        },
+        mentor: {
+          title: 'Mentor Studio',
+          sub: 'Publish courses, manage sessions, and earn SkillSwap credits.',
+          demoEmail: 'mentor@skillswap.io',
+          demoPassword: 'password123'
+        },
+        admin: {
+          title: 'Administrator Console',
+          sub: 'Govern users, courses, credit volume, and platform security.',
+          demoEmail: 'admin@skillswap.io',
+          demoPassword: 'password123'
+        },
+        developer: {
+          title: 'Developer & Coding Zone',
+          sub: '12 CS tracks, live IDE sandbox, and 1v1 algorithmic battles.',
+          demoEmail: 'dev@skillswap.io',
+          demoPassword: 'password123'
+        }
+      },
+      selectRole(role) {
+        this.selectedRole = role;
+        document.querySelectorAll('.role-pill').forEach(btn => {
+          const active = btn.dataset.role === role;
+          btn.className = active
+            ? 'role-pill active flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 font-semibold text-xs transition'
+            : 'role-pill flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-slate-600 dark:text-slate-400 font-semibold text-xs transition';
+        });
+        this.fillDemoCredentials();
+        this.updateHeadings();
+      },
+      fillDemoCredentials() {
+        const meta = this.roleMeta[this.selectedRole];
+        if (!meta) return;
+        const emailInput = document.getElementById('login-email');
+        const passInput = document.getElementById('login-password');
+        const forgotInput = document.getElementById('forgot-email');
+        const roleLabel = document.getElementById('autofill-role-label');
+        const errBox = document.getElementById('login-error');
+
+        // Look up live user in Store in case password was updated via Forgot Password
+        const storedUser = Store?.data?.users?.find(u => u.role === this.selectedRole && u.status === 'active');
+        const emailToFill = storedUser ? storedUser.email : meta.demoEmail;
+        const passToFill = storedUser ? storedUser.password : meta.demoPassword;
+
+        if (emailInput) emailInput.value = emailToFill;
+        if (passInput) passInput.value = passToFill;
+        if (forgotInput) forgotInput.value = emailToFill;
+        if (roleLabel) roleLabel.textContent = this.selectedRole.toUpperCase();
+        if (errBox) errBox.classList.add('hidden');
+      },
+      setMode(mode) {
+        this.mode = mode;
+        const loginForm = document.getElementById('login-form');
+        const regForm = document.getElementById('register-form');
+        const forgotForm = document.getElementById('forgot-form');
+        const tabLogin = document.getElementById('tab-login-btn');
+        const tabReg = document.getElementById('tab-register-btn');
+
+        loginForm.classList.add('hidden');
+        regForm.classList.add('hidden');
+        forgotForm.classList.add('hidden');
+
+        if (mode === 'login') {
+          loginForm.classList.remove('hidden');
+          tabLogin.className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+          tabReg.className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          this.fillDemoCredentials();
+        } else if (mode === 'register') {
+          regForm.classList.remove('hidden');
+          tabReg.className = 'px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+          tabLogin.className = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+        } else {
+          forgotForm.classList.remove('hidden');
+          this.fillDemoCredentials();
+        }
+        this.updateHeadings();
+      },
+      updateHeadings() {
+        const meta = this.roleMeta[this.selectedRole];
+        const heading = document.getElementById('auth-form-heading');
+        const sub = document.getElementById('auth-form-subheading');
+        const emailInput = document.getElementById('login-email');
+        if (this.mode === 'login') {
+          heading.textContent = `${meta.title} — Sign In`;
+          sub.textContent = meta.sub;
+          if (emailInput) emailInput.placeholder = meta.demoEmail;
+        } else if (this.mode === 'register') {
+          heading.textContent = `Create ${this.selectedRole.charAt(0).toUpperCase() + this.selectedRole.slice(1)} Account`;
+          sub.textContent = 'Start with 250 free credits and full role permissions.';
+        } else {
+          heading.textContent = 'Reset Account Password';
+          sub.textContent = `Recover access for your ${this.selectedRole} profile.`;
+        }
+      },
+      togglePassword(inputId, btn) {
+        const inp = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          icon.className = 'fa-regular fa-eye-slash';
+        } else {
+          inp.type = 'password';
+          icon.className = 'fa-regular fa-eye';
+        }
+      }
+    };
+
+    const AuthController = {
+      handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const role = AuthUI.selectedRole;
+        const errBox = document.getElementById('login-error');
+
+        const user = Store.data.users.find(u => u.email.toLowerCase() === email && u.role === role);
+        if (!user) {
+          errBox.textContent = `No ${role.toUpperCase()} account found with that email. Try the quick demo buttons below or Sign Up.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (user.password !== password) {
+          errBox.textContent = 'Invalid password. Hint: Demo accounts use "password123".';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (user.status === 'suspended') {
+          errBox.textContent = 'This account has been suspended by an Administrator.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        errBox.classList.add('hidden');
+        this.completeSignIn(user);
+      },
+      handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value.trim();
+        const specialty = document.getElementById('reg-specialty').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const password = document.getElementById('reg-password').value;
+        const confirm = document.getElementById('reg-confirm').value;
+        const role = AuthUI.selectedRole;
+        const errBox = document.getElementById('register-error');
+
+        if (password !== confirm) {
+          errBox.textContent = 'Passwords do not match.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (Store.data.users.some(u => u.email.toLowerCase() === email && u.role === role)) {
+          errBox.textContent = `An account already exists for ${email} under the ${role} role.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        errBox.classList.add('hidden');
+        const newUser = {
+          id: 'u-' + Date.now(),
+          name,
+          email,
+          password,
+          role,
+          specialty,
+          credits: 250,
+          xp: 250,
+          streak: 1,
+          status: 'active',
+          rating: role === 'mentor' ? 5.0 : undefined,
+          reviewsCount: role === 'mentor' ? 0 : undefined,
+          bio: `${role.charAt(0).toUpperCase() + role.slice(1)} specializing in ${specialty}.`,
+          completedLessons: [],
+          badges: ['first_blood'],
+          joinedAt: new Date().toISOString().slice(0, 10)
+        };
+
+        Store.data.users.push(newUser);
+        Store.addTransaction(newUser.id, 'credit', 250, 'Welcome Registration Credits');
+        Store.addAuditLog(newUser.name, `Registered new ${role} account`);
+        this.completeSignIn(newUser);
+      },
+      handleForgotPassword(e) {
+        e.preventDefault();
+        const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+        const newPass = document.getElementById('forgot-new-password').value;
+        const role = AuthUI.selectedRole;
+
+        const user = Store.data.users.find(u => u.email.toLowerCase() === email && u.role === role);
+        if (!user) {
+          UI.toast(`No ${role} account found for ${email}.`, 'error');
+          return;
+        }
+        Store.updateUser(user.id, { password: newPass });
+        UI.toast('Password updated! You can now sign in.', 'success');
+        AuthUI.setMode('login');
+        document.getElementById('login-email').value = email;
+      },
+      quickDemoLogin(role) {
+        const demoUser = Store.data.users.find(u => u.role === role && u.status === 'active');
+        if (!demoUser) {
+          UI.toast('Demo user unavailable. Resetting demo DB...', 'warning');
+          Store.resetDemoData();
+          return;
+        }
+        AuthUI.selectRole(role);
+        this.completeSignIn(demoUser);
+      },
+      completeSignIn(user) {
+        Store.data.currentUserId = user.id;
+        Store.save();
+        document.getElementById('auth-portal').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        UI.syncShellHeader();
+        Router.buildSidebar();
+        Router.navigate('dashboard');
+        UI.toast(`Welcome back, ${user.name} (${user.role.toUpperCase()})!`, 'success');
+      },
+      logout() {
+        const prevRole = Store.getCurrentUser()?.role || 'student';
+        Store.data.currentUserId = null;
+        Store.save();
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-portal').classList.remove('hidden');
+        AuthUI.selectRole(prevRole);
+        AuthUI.setMode('login');
+        UI.toast('Signed out securely. Credentials ready for next login.', 'info');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 6. ROUTER & ROLE PERMISSION GUARDS
+     * ============================================================================
+     */
+    const Router = {
+      currentRoute: 'dashboard',
+      navConfig: {
+        student: [
+          { id: 'dashboard', label: 'Student Dashboard', icon: 'fa-solid fa-gauge-high' },
+          { id: 'marketplace', label: 'Skill Marketplace', icon: 'fa-solid fa-store' },
+          { id: 'bookings', label: 'My Sessions & Rules', icon: 'fa-solid fa-calendar-check' },
+          { id: 'coding-zone', label: 'Coding Zone (12 Tracks)', icon: 'fa-solid fa-book-open-reader' },
+          { id: 'playground', label: 'Live Code Playground', icon: 'fa-solid fa-code' },
+          { id: 'arena', label: 'Gaming & Battle Arena', icon: 'fa-solid fa-gamepad' },
+          { id: 'wallet', label: 'Credit Wallet & Ledger', icon: 'fa-solid fa-wallet' },
+          { id: 'profile', label: 'Student Profile', icon: 'fa-solid fa-id-badge' }
+        ],
+        mentor: [
+          { id: 'dashboard', label: 'Mentor Desk & Studio', icon: 'fa-solid fa-chalkboard-user' },
+          { id: 'bookings', label: 'Scheduled Sessions', icon: 'fa-solid fa-calendar-days' },
+          { id: 'marketplace', label: 'Public Marketplace', icon: 'fa-solid fa-store' },
+          { id: 'coding-zone', label: 'Curriculum Library', icon: 'fa-solid fa-book-open-reader' },
+          { id: 'playground', label: 'Teaching Playground', icon: 'fa-solid fa-code' },
+          { id: 'wallet', label: 'Earnings & Wallet', icon: 'fa-solid fa-coins' },
+          { id: 'profile', label: 'Mentor Profile', icon: 'fa-solid fa-id-badge' }
+        ],
+        admin: [
+          { id: 'dashboard', label: 'Admin Control Center', icon: 'fa-solid fa-shield-halved' },
+          { id: 'marketplace', label: 'Catalog & Categories', icon: 'fa-solid fa-layer-group' },
+          { id: 'bookings', label: 'All Platform Bookings', icon: 'fa-solid fa-calendar-check' },
+          { id: 'coding-zone', label: 'CS Tracks Audit', icon: 'fa-solid fa-book-open-reader' },
+          { id: 'arena', label: 'Leaderboard & Arena', icon: 'fa-solid fa-trophy' },
+          { id: 'wallet', label: 'Economy Ledger', icon: 'fa-solid fa-wallet' },
+          { id: 'profile', label: 'Admin Profile', icon: 'fa-solid fa-id-badge' }
+        ],
+        developer: [
+          { id: 'dashboard', label: 'Developer Hub', icon: 'fa-solid fa-terminal' },
+          { id: 'coding-zone', label: '12 CS & Coding Tracks', icon: 'fa-solid fa-laptop-code' },
+          { id: 'playground', label: 'HTML/CSS/JS Playground', icon: 'fa-solid fa-code' },
+          { id: 'arena', label: 'Coding Battle Arena', icon: 'fa-solid fa-swords' },
+          { id: 'marketplace', label: 'Peer Skill Exchange', icon: 'fa-solid fa-store' },
+          { id: 'bookings', label: 'Mentor Sessions', icon: 'fa-solid fa-calendar-check' },
+          { id: 'wallet', label: 'Credit Wallet', icon: 'fa-solid fa-wallet' },
+          { id: 'profile', label: 'Developer Profile', icon: 'fa-solid fa-id-badge' }
+        ]
+      },
+      buildSidebar() {
+        const user = Store.getCurrentUser();
+        if (!user) return;
+        const items = this.navConfig[user.role] || this.navConfig.student;
+        const nav = document.getElementById('sidebar-nav');
+        nav.innerHTML = items.map(item => `
+          <button data-route="${item.id}" onclick="Router.navigate('${item.id}')"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${this.currentRoute === item.id ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'}">
+            <i class="${item.icon} w-5 text-center"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `).join('');
+      },
+      navigate(route) {
+        const user = Store.getCurrentUser();
+        if (!user) return;
+
+        // Role-Based Route Guard Verification
+        const allowedRoutes = (this.navConfig[user.role] || []).map(i => i.id);
+        if (!allowedRoutes.includes(route)) {
+          UI.toast(`Access Denied: ${user.role.toUpperCase()} role does not have permission for "${route}".`, 'error');
+          route = 'dashboard';
+        }
+
+        this.currentRoute = route;
+        this.buildSidebar();
+        UI.toggleSidebar(false);
+        UI.syncShellHeader();
+
+        const container = document.getElementById('view-container');
+        container.classList.remove('fade-in');
+        void container.offsetWidth; // trigger reflow
+        container.classList.add('fade-in');
+
+        const titles = {
+          dashboard: [`${user.role.charAt(0).toUpperCase() + user.role.slice(1)} Dashboard`, `Role-tailored command center & live metrics`],
+          marketplace: ['SkillSwap Marketplace', 'Exchange credits for 1-on-1 live mentorship & workshops'],
+          bookings: ['Session Bookings & Cancellation Engine', 'Manage upcoming mentorships & automated refund rules'],
+          'coding-zone': ['Developer & Coding Learning Zone', 'Interactive curriculum across 12 Computer Science & Programming tracks'],
+          playground: ['Live Web Coding Playground', 'Real-time HTML5, CSS3 & Vanilla JS sandbox with project saving'],
+          arena: ['Gaming & Gamification Arena', '1v1 coding battles, daily puzzles, timed quizzes & global leaderboard'],
+          wallet: ['Credit Wallet & Transaction Ledger', 'Manage SkillSwap credits, top-ups, and session escrows'],
+          profile: ['Role Profile & Permissions', 'Manage identity, security posture, and earned badges']
+        };
+
+        const [t, sub] = titles[route] || ['SkillSwap', 'Platform Workspace'];
+        document.getElementById('topbar-title').textContent = t;
+        document.getElementById('topbar-subtitle').textContent = sub;
+
+        switch (route) {
+          case 'dashboard':
+            if (user.role === 'student') Views.renderStudentDashboard(container, user);
+            else if (user.role === 'mentor') Views.renderMentorDashboard(container, user);
+            else if (user.role === 'admin') Views.renderAdminDashboard(container, user);
+            else Views.renderDeveloperDashboard(container, user);
+            break;
+          case 'marketplace':
+            Views.renderMarketplace(container, user);
+            break;
+          case 'bookings':
+            Views.renderBookings(container, user);
+            break;
+          case 'coding-zone':
+            Views.renderCodingZone(container, user);
+            break;
+          case 'playground':
+            Views.renderPlayground(container, user);
+            break;
+          case 'arena':
+            Views.renderArena(container, user);
+            break;
+          case 'wallet':
+            Views.renderWallet(container, user);
+            break;
+          case 'profile':
+            Views.renderProfile(container, user);
+            break;
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 7. MARKETPLACE, BOOKING & CANCELLATION ENGINE
+     * ============================================================================
+     */
+    const MarketplaceEngine = {
+      openBookingModal(skillId) {
+        const skill = Store.data.skills.find(s => s.id === skillId);
+        const user = Store.getCurrentUser();
+        if (!skill || !user) return;
+
+        // Default datetime: tomorrow at 18:00
+        const tomorrow = new Date(Date.now() + 36 * 3600 * 1000);
+        const defaultISO = tomorrow.toISOString().slice(0, 16);
+
+        UI.openModal(`Book Session: ${skill.title}`, `
+          <form onsubmit="MarketplaceEngine.confirmBooking(event, '${skill.id}')" class="space-y-4">
+            <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Mentor</div>
+                <div class="font-bold text-sm">${skill.mentorName}</div>
+                <div class="text-xs text-indigo-500 mt-0.5">${skill.duration} • ${skill.level}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Session Cost</div>
+                <div class="text-xl font-extrabold text-amber-500"><i class="fa-solid fa-coins"></i> ${skill.cost}</div>
+                <div class="text-[11px] text-slate-400">Your Balance: ${user.credits}</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Select Session Date & Time</label>
+              <input type="datetime-local" id="book-datetime" value="${defaultISO}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Learning Goals / Topic Notes</label>
+              <textarea id="book-notes" rows="2" placeholder="What specific concepts or problems would you like to cover?" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              <div class="font-bold text-slate-800 dark:text-white"><i class="fa-solid fa-scale-balanced text-indigo-500 mr-1"></i> SkillSwap Cancellation Policy:</div>
+              <div>• Cancel <strong>&gt; 24 hours</strong> before start: <strong>100% Credit Refund</strong></div>
+              <div>• Cancel <strong>&lt; 24 hours</strong> before start: <strong>50% Credit Refund</strong> (50% mentor compensation)</div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-2">
+              <button type="button" onclick="UI.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg">Confirm & Pay ${skill.cost} Credits</button>
+            </div>
+          </form>
+        `);
+      },
+      confirmBooking(e, skillId) {
+        e.preventDefault();
+        const skill = Store.data.skills.find(s => s.id === skillId);
+        const user = Store.getCurrentUser();
+        const dtVal = document.getElementById('book-datetime').value;
+        const notes = document.getElementById('book-notes').value.trim();
+
+        if (!skill || !user) return;
+        if (user.credits < skill.cost) {
+          UI.toast(`Insufficient credits! You need ${skill.cost} credits (Balance: ${user.credits}).`, 'error');
+          return;
+        }
+
+        // Deduct from learner & credit mentor escrow
+        Store.updateUser(user.id, { credits: user.credits - skill.cost, xp: user.xp + 50 });
+        const mentor = Store.data.users.find(u => u.id === skill.mentorId);
+        if (mentor) {
+          Store.updateUser(mentor.id, { credits: mentor.credits + skill.cost });
+          Store.addTransaction(mentor.id, 'credit', skill.cost, `Session Booking: ${user.name} (${skill.title})`);
+        }
+
+        skill.studentsEnrolled += 1;
+        Store.data.bookings.unshift({
+          id: 'bk-' + Date.now().toString().slice(-4),
+          skillId: skill.id,
+          skillTitle: skill.title,
+          studentId: user.id,
+          studentName: user.name,
+          mentorId: skill.mentorId,
+          mentorName: skill.mentorName,
+          dateTime: new Date(dtVal).toISOString(),
+          cost: skill.cost,
+          status: 'confirmed',
+          notes: notes || 'Standard 1-on-1 mentorship session'
+        });
+
+        Store.addTransaction(user.id, 'debit', skill.cost, `Booked: ${skill.title}`);
+        Store.addAuditLog(user.name, `Booked "${skill.title}" with ${skill.mentorName}`);
+        UI.closeModal();
+        UI.syncShellHeader();
+        UI.toast(`Session booked! +50 XP earned.`, 'success');
+        Router.navigate('bookings');
+      },
+      cancelBooking(bookingId) {
+        const bk = Store.data.bookings.find(b => b.id === bookingId);
+        const user = Store.getCurrentUser();
+        if (!bk || !user || bk.status !== 'confirmed') return;
+
+        const hoursUntil = (new Date(bk.dateTime).getTime() - Date.now()) / (1000 * 3600);
+        const isFullRefund = hoursUntil > 24;
+        const refundAmount = isFullRefund ? bk.cost : Math.floor(bk.cost * 0.5);
+
+        UI.openModal('Confirm Session Cancellation', `
+          <div class="space-y-4">
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              You are cancelling <strong>${bk.skillTitle}</strong> scheduled for <strong>${new Date(bk.dateTime).toLocaleString()}</strong>.
+            </p>
+            <div class="p-4 rounded-2xl ${isFullRefund ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'} border text-xs space-y-1">
+              <div class="font-bold text-sm">
+                ${isFullRefund ? '✓ Eligible for 100% Full Refund (> 24h notice)' : '⚠ Late Cancellation Rule Applied (< 24h notice)'}
+              </div>
+              <div>Original Paid: <strong>${bk.cost} Credits</strong></div>
+              <div>Refund to Your Wallet: <strong>+${refundAmount} Credits</strong></div>
+            </div>
+            <div class="flex justify-end gap-2.5">
+              <button onclick="UI.closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Keep Session</button>
+              <button onclick="MarketplaceEngine.executeCancellation('${bk.id}', ${refundAmount})" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Confirm Cancellation</button>
+            </div>
+          </div>
+        `);
+      },
+      executeCancellation(bookingId, refundAmount) {
+        const bk = Store.data.bookings.find(b => b.id === bookingId);
+        const user = Store.getCurrentUser();
+        if (!bk || !user) return;
+
+        bk.status = 'cancelled';
+        Store.updateUser(bk.studentId, { credits: (Store.data.users.find(u => u.id === bk.studentId)?.credits || 0) + refundAmount });
+        Store.addTransaction(bk.studentId, 'credit', refundAmount, `Refund (${refundAmount}/${bk.cost} Cr): ${bk.skillTitle}`);
+        Store.addAuditLog(user.name, `Cancelled booking #${bk.id} (Refunded ${refundAmount} Cr)`);
+
+        UI.closeModal();
+        UI.syncShellHeader();
+        UI.toast(`Booking cancelled. +${refundAmount} credits refunded to wallet.`, 'info');
+        Router.navigate('bookings');
+      },
+      completeBooking(bookingId) {
+        const bk = Store.data.bookings.find(b => b.id === bookingId);
+        if (!bk) return;
+        bk.status = 'completed';
+        const student = Store.data.users.find(u => u.id === bk.studentId);
+        if (student) Store.updateUser(student.id, { xp: student.xp + 150 });
+        Store.addAuditLog(Store.getCurrentUser().name, `Marked session #${bk.id} as completed`);
+        UI.toast('Session marked completed! +150 XP awarded to student.', 'success');
+        Router.navigate('bookings');
+      },
+      createSkillListing(e) {
+        e.preventDefault();
+        const user = Store.getCurrentUser();
+        const title = document.getElementById('new-skill-title').value.trim();
+        const category = document.getElementById('new-skill-cat').value;
+        const cost = parseInt(document.getElementById('new-skill-cost').value, 10) || 40;
+        const duration = document.getElementById('new-skill-dur').value;
+        const level = document.getElementById('new-skill-lvl').value;
+        const description = document.getElementById('new-skill-desc').value.trim();
+
+        Store.data.skills.unshift({
+          id: 'sk-' + Date.now(),
+          title,
+          category,
+          mentorId: user.id,
+          mentorName: user.name,
+          cost,
+          duration,
+          level,
+          rating: 5.0,
+          studentsEnrolled: 1,
+          description
+        });
+        Store.addAuditLog(user.name, `Published new skill course: "${title}"`);
+        UI.toast('New course published live to the Marketplace!', 'success');
+        Router.navigate('dashboard');
+      },
+      topUpCredits(amount) {
+        const user = Store.getCurrentUser();
+        if (!user) return;
+        Store.updateUser(user.id, { credits: user.credits + amount });
+        Store.addTransaction(user.id, 'credit', amount, `Instant SkillSwap Credit Top-Up`);
+        UI.syncShellHeader();
+        UI.toast(`+${amount} Credits added to your wallet!`, 'success');
+        Router.navigate('wallet');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 8. CODING CURRICULUM, PLAYGROUND & GAMIFICATION ENGINES
+     * ============================================================================
+     */
+    const CodingEngine = {
+      activeTrackId: 'html-1',
+      selectTrack(id) {
+        this.activeTrackId = id;
+        Router.navigate('coding-zone');
+      },
+      submitTrackQuiz(trackId, optionIdx) {
+        const track = CODING_TRACKS.find(t => t.id === trackId);
+        const user = Store.getCurrentUser();
+        if (!track || !user) return;
+
+        if (optionIdx === track.quizAnswer) {
+          const alreadyDone = user.completedLessons.includes(track.id);
+          if (!alreadyDone) {
+            const updatedLessons = [...user.completedLessons, track.id];
+            const badges = new Set(user.badges);
+            badges.add('first_blood');
+            if (user.xp + track.xp >= 3000) badges.add('grandmaster');
+
+            Store.updateUser(user.id, {
+              completedLessons: updatedLessons,
+              xp: user.xp + track.xp,
+              credits: user.credits + 10,
+              badges: Array.from(badges)
+            });
+            Store.addTransaction(user.id, 'credit', 10, `Completed Track: ${track.title}`);
+            UI.syncShellHeader();
+            UI.toast(`Correct! Lesson mastered: +${track.xp} XP & +10 Credits!`, 'success');
+          } else {
+            UI.toast('Correct! You have already mastered this module.', 'info');
+          }
+          Router.navigate('coding-zone');
+        } else {
+          UI.toast('Not quite! Review the code snippet and try again.', 'error');
+        }
+      },
+      openInPlayground(trackId) {
+        const track = CODING_TRACKS.find(t => t.id === trackId);
+        if (!track) return;
+        PlaygroundEngine.state.html = `<!-- ${track.title} -->\n<div style="font-family:monospace;padding:20px;color:#e2e8f0;">\n  <h2>${track.title}</h2>\n  <pre id="out" style="background:#1e293b;padding:16px;border-radius:12px;"></pre>\n</div>`;
+        PlaygroundEngine.state.css = `body { background: #0f172a; margin: 0; }`;
+        PlaygroundEngine.state.js = `// Reference Snippet from ${track.title}\nconst snippet = ${JSON.stringify(track.codeExample)};\ndocument.getElementById('out').textContent = snippet;`;
+        Router.navigate('playground');
+      },
+      copyTrackSnippet(trackId) {
+        const track = CODING_TRACKS.find(t => t.id === trackId);
+        if (!track) return;
+        const temp = document.createElement('textarea');
+        temp.value = track.codeExample;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        UI.toast(`Copied ${track.title} snippet to clipboard!`, 'success');
+      }
+    };
+
+    const PlaygroundEngine = {
+      activeTab: 'html',
+      state: {
+        html: DEFAULT_DATA.savedProjects[0].html,
+        css: DEFAULT_DATA.savedProjects[0].css,
+        js: DEFAULT_DATA.savedProjects[0].js
+      },
+      setTab(tab) {
+        this.saveCurrentEditorToState();
+        this.activeTab = tab;
+        Router.navigate('playground');
+      },
+      saveCurrentEditorToState() {
+        const editor = document.getElementById('pg-code-editor');
+        if (editor) {
+          this.state[this.activeTab] = editor.value;
+        }
+      },
+      runCode() {
+        this.saveCurrentEditorToState();
+        const frame = document.getElementById('pg-preview-frame');
+        if (!frame) return;
+        const srcDoc = `<!DOCTYPE html><html><head><style>${this.state.css}</style></head><body>${this.state.html}<script>try{${this.state.js}}catch(e){document.body.innerHTML+='<pre style="color:#f43f5e;padding:12px;">Runtime Error: '+e.message+'</pre>';}<\/script></body></html>`;
+        frame.srcdoc = srcDoc;
+      },
+      resetCode() {
+        this.loadSample(0);
+        UI.toast('Playground reset to default template.', 'info');
+      },
+      loadSample(idx) {
+        const sample = PLAYGROUND_SAMPLES[idx];
+        if (!sample) return;
+        this.state.html = sample.html;
+        this.state.css = sample.css;
+        this.state.js = sample.js;
+        Router.navigate('playground');
+      },
+      copyActiveCode() {
+        this.saveCurrentEditorToState();
+        const text = this.state[this.activeTab];
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        UI.toast(`Copied ${this.activeTab.toUpperCase()} code to clipboard!`, 'success');
+      },
+      saveProject() {
+        this.saveCurrentEditorToState();
+        const nameInput = document.getElementById('pg-project-name');
+        const name = (nameInput && nameInput.value.trim()) || `Sandbox Project #${Store.data.savedProjects.length + 1}`;
+        Store.data.savedProjects.unshift({
+          id: 'proj-' + Date.now(),
+          name,
+          updatedAt: new Date().toISOString().slice(0, 10),
+          html: this.state.html,
+          css: this.state.css,
+          js: this.state.js
+        });
+
+        const user = Store.getCurrentUser();
+        if (user) {
+          const badges = new Set(user.badges);
+          badges.add('playground_builder');
+          Store.updateUser(user.id, { xp: user.xp + 40, badges: Array.from(badges) });
+          UI.syncShellHeader();
+        }
+        Store.save();
+        UI.toast(`Saved "${name}" (+40 XP)!`, 'success');
+        Router.navigate('playground');
+      },
+      loadSavedProject(id) {
+        const proj = Store.data.savedProjects.find(p => p.id === id);
+        if (!proj) return;
+        this.state.html = proj.html;
+        this.state.css = proj.css;
+        this.state.js = proj.js;
+        UI.toast(`Loaded project: ${proj.name}`, 'info');
+        Router.navigate('playground');
+      }
+    };
+
+    const GamificationEngine = {
+      selectedChallengeIdx: 0,
+      quizState: {
+        active: false,
+        index: 0,
+        score: 0,
+        timeLeft: 45,
+        timerId: null
+      },
+      selectChallenge(idx) {
+        this.selectedChallengeIdx = idx;
+        Router.navigate('arena');
+      },
+      runArenaBattle() {
+        const ch = ARENA_CHALLENGES[this.selectedChallengeIdx];
+        const codeEl = document.getElementById('arena-code-input');
+        const outputEl = document.getElementById('arena-test-output');
+        if (!ch || !codeEl || !outputEl) return;
+
+        try {
+          const userFn = new Function(`${codeEl.value}; return solve;`)();
+          if (typeof userFn !== 'function') throw new Error('Please define function solve(...)');
+
+          let passedCount = 0;
+          const rows = ch.tests.map((t, i) => {
+            const parsedInput = JSON.parse(t.input);
+            const actual = userFn(parsedInput);
+            const ok = JSON.stringify(actual) === JSON.stringify(t.expected);
+            if (ok) passedCount++;
+            return `<div class="flex items-center justify-between p-2.5 rounded-xl text-xs font-mono ${ok ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">
+              <span>Test #${i + 1}: solve(${t.input})</span>
+              <span>Expected: ${JSON.stringify(t.expected)} | Got: ${JSON.stringify(actual)} ${ok ? '✓' : '✗'}</span>
+            </div>`;
+          }).join('');
+
+          outputEl.innerHTML = rows;
+
+          if (passedCount === ch.tests.length) {
+            const user = Store.getCurrentUser();
+            const badges = new Set(user.badges);
+            badges.add('arena_champion');
+            Store.updateUser(user.id, {
+              xp: user.xp + ch.xpReward,
+              credits: user.credits + ch.creditReward,
+              badges: Array.from(badges)
+            });
+            Store.addTransaction(user.id, 'credit', ch.creditReward, `Arena Victory: ${ch.title}`);
+            Store.addAuditLog(user.name, `Won 1v1 Coding Battle "${ch.title}" (+${ch.xpReward} XP)`);
+            UI.syncShellHeader();
+            UI.toast(`VICTORY! You beat Rival Bot & won +${ch.xpReward} XP and +${ch.creditReward} Credits!`, 'success');
+          } else {
+            UI.toast(`${passedCount}/${ch.tests.length} test cases passed. Keep optimizing!`, 'warning');
+          }
+        } catch (err) {
+          outputEl.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">Error: ${err.message}</div>`;
+        }
+      },
+      startTimedQuiz() {
+        if (this.quizState.timerId) clearInterval(this.quizState.timerId);
+        this.quizState = { active: true, index: 0, score: 0, timeLeft: 45, timerId: null };
+        this.quizState.timerId = setInterval(() => {
+          this.quizState.timeLeft -= 1;
+          const timerEl = document.getElementById('quiz-timer-badge');
+          if (timerEl) timerEl.textContent = `${this.quizState.timeLeft}s`;
+          if (this.quizState.timeLeft <= 0) {
+            this.finishTimedQuiz();
+          }
+        }, 1000);
+        Router.navigate('arena');
+      },
+      answerTimedQuiz(optIdx) {
+        const q = TIMED_QUIZ_QUESTIONS[this.quizState.index];
+        if (q && optIdx === q.ans) this.quizState.score += 1;
+        this.quizState.index += 1;
+        if (this.quizState.index >= TIMED_QUIZ_QUESTIONS.length) {
+          this.finishTimedQuiz();
+        } else {
+          Router.navigate('arena');
+        }
+      },
+      finishTimedQuiz() {
+        if (this.quizState.timerId) clearInterval(this.quizState.timerId);
+        const earnedXp = this.quizState.score * 40;
+        const user = Store.getCurrentUser();
+        if (user && earnedXp > 0) {
+          Store.updateUser(user.id, { xp: user.xp + earnedXp });
+          UI.syncShellHeader();
+        }
+        UI.toast(`Timed Quiz Complete! Score: ${this.quizState.score}/${TIMED_QUIZ_QUESTIONS.length} (+${earnedXp} XP)`, 'success');
+        this.quizState.active = false;
+        Router.navigate('arena');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 9. ADMIN & MENTOR MANAGEMENT ACTIONS
+     * ============================================================================
+     */
+    const AdminActions = {
+      toggleUserStatus(userId) {
+        const target = Store.data.users.find(u => u.id === userId);
+        if (!target || target.role === 'admin') return;
+        const nextStatus = target.status === 'active' ? 'suspended' : 'active';
+        Store.updateUser(userId, { status: nextStatus });
+        Store.addAuditLog(Store.getCurrentUser().name, `Set ${target.name} status to ${nextStatus.toUpperCase()}`);
+        UI.toast(`User ${target.name} is now ${nextStatus}.`, 'info');
+        Router.navigate('dashboard');
+      },
+      deleteSkill(skillId) {
+        const sk = Store.data.skills.find(s => s.id === skillId);
+        Store.data.skills = Store.data.skills.filter(s => s.id !== skillId);
+        Store.addAuditLog(Store.getCurrentUser().name, `Removed course listing: ${sk?.title || skillId}`);
+        UI.toast('Course listing removed.', 'warning');
+        Router.navigate('dashboard');
+      },
+      addCategory(e) {
+        e.preventDefault();
+        const inp = document.getElementById('admin-new-cat');
+        const val = inp.value.trim();
+        if (!val || Store.data.categories.includes(val)) return;
+        Store.data.categories.push(val);
+        Store.addAuditLog(Store.getCurrentUser().name, `Added category: ${val}`);
+        UI.toast(`Category "${val}" added!`, 'success');
+        Router.navigate('dashboard');
+      },
+      resolveReport(repId) {
+        const rep = Store.data.reports.find(r => r.id === repId);
+        if (rep) {
+          rep.status = 'Resolved';
+          Store.save();
+          UI.toast('Report marked as resolved.', 'success');
+          Router.navigate('dashboard');
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 10. VIEW RENDERERS (All 4 Role Dashboards + Feature Pages)
+     * ============================================================================
+     */
+    const Views = {
+      /* ---------------- STUDENT DASHBOARD ---------------- */
+      renderStudentDashboard(container, user) {
+        const myBookings = Store.data.bookings.filter(b => b.studentId === user.id && b.status === 'confirmed');
+        const level = Math.floor(user.xp / 500) + 1;
+        const completionPct = Math.round((user.completedLessons.length / CODING_TRACKS.length) * 100);
+
+        container.innerHTML = `
+          <!-- Hero Welcome Banner -->
+          <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20 mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-3">
+                <i class="fa-solid fa-fire text-amber-300"></i> ${user.streak}-Day Learning Streak Active!
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold">Welcome back, ${user.name}!</h2>
+              <p class="text-indigo-100 text-sm mt-1 max-w-xl">You’re Level ${level} (${user.xp} XP). Complete 1 more coding module or win an Arena duel to rank up.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="Router.navigate('marketplace')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm shadow hover:bg-indigo-50 transition">
+                <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Book a Mentor
+              </button>
+              <button onclick="Router.navigate('arena')" class="px-4 py-2.5 rounded-xl bg-indigo-950/50 hover:bg-indigo-950/70 border border-white/25 text-white font-bold text-xs sm:text-sm transition">
+                <i class="fa-solid fa-swords mr-1.5"></i> Enter Battle Arena
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>SKILL CREDITS</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-coins"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold mt-2">${user.credits} Cr</div>
+              <button onclick="Router.navigate('wallet')" class="text-xs text-indigo-500 font-semibold mt-1 hover:underline">Manage Wallet →</button>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>XP & LEVEL</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold mt-2">${user.xp} XP</div>
+              <div class="text-xs text-emerald-500 font-semibold mt-1">Level ${level} Engineer</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>CS CURRICULUM</span>
+                <span class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center"><i class="fa-solid fa-graduation-cap"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold mt-2">${user.completedLessons.length}/${CODING_TRACKS.length}</div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+                <div class="h-full bg-purple-500 rounded-full" style="width:${completionPct}%"></div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span>ACTIVE SESSIONS</span>
+                <span class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold mt-2">${myBookings.length}</div>
+              <button onclick="Router.navigate('bookings')" class="text-xs text-indigo-500 font-semibold mt-1 hover:underline">View Schedule →</button>
+            </div>
+          </div>
+
+          <!-- Two-Column Grid: Upcoming Sessions + Recommended Skills & Badges -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Upcoming Mentor Sessions -->
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-base">Upcoming Mentor Sessions</h3>
+                  <button onclick="Router.navigate('bookings')" class="text-xs font-semibold text-indigo-500 hover:underline">All Bookings</button>
+                </div>
+                ${myBookings.length === 0 ? `
+                  <div class="p-6 text-center rounded-xl bg-slate-50 dark:bg-slate-950 text-xs text-slate-500">
+                    No active sessions. Browse the Skill Marketplace to book your first 1-on-1 mentor!
+                  </div>
+                ` : `
+                  <div class="space-y-3">
+                    ${myBookings.map(bk => `
+                      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div class="font-bold text-sm">${bk.skillTitle}</div>
+                          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            with <span class="text-indigo-500 font-semibold">${bk.mentorName}</span> • ${new Date(bk.dateTime).toLocaleString()}
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-bold">${bk.cost} Cr</span>
+                          <button onclick="MarketplaceEngine.cancelBooking('${bk.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-600 text-rose-500 hover:text-white text-xs font-semibold transition">Cancel</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <!-- Recommended Coding Tracks -->
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-base">Continue Coding Tracks</h3>
+                  <button onclick="Router.navigate('coding-zone')" class="text-xs font-semibold text-indigo-500 hover:underline">Explore All 12 Tracks →</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${CODING_TRACKS.slice(0, 4).map(t => {
+                    const done = user.completedLessons.includes(t.id);
+                    return `
+                      <div onclick="CodingEngine.selectTrack('${t.id}')" class="cursor-pointer p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition">
+                        <div class="flex items-center justify-between">
+                          <i class="${t.icon} ${t.color} text-lg"></i>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${done ? 'bg-emerald-500/15 text-emerald-500' : 'bg-indigo-500/15 text-indigo-400'}">
+                            ${done ? 'Mastered ✓' : `+${t.xp} XP`}
+                          </span>
+                        </div>
+                        <div class="font-bold text-sm mt-2">${t.title}</div>
+                        <div class="text-xs text-slate-500 mt-1 line-clamp-1">${t.summary}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Earned Badges & Daily Competition -->
+            <div class="space-y-6">
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-3">Achievement Badges (${user.badges.length}/${BADGES_CATALOG.length})</h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                  ${BADGES_CATALOG.map(b => {
+                    const unlocked = user.badges.includes(b.id);
+                    return `
+                      <div class="p-3 rounded-xl border ${unlocked ? 'bg-slate-50 dark:bg-slate-950 border-indigo-500/30' : 'opacity-40 border-slate-200 dark:border-slate-800'} text-center" title="${b.desc}">
+                        <div class="w-9 h-9 mx-auto rounded-xl bg-gradient-to-tr ${b.color} text-white flex items-center justify-center text-sm shadow">
+                          <i class="${b.icon}"></i>
+                        </div>
+                        <div class="text-xs font-bold mt-2 truncate">${b.name}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-gradient-to-br from-purple-900/40 to-indigo-900/40 border border-indigo-500/30">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Daily Competition</span>
+                <h4 class="font-bold text-base mt-1">Kadane's Algorithm Sprint</h4>
+                <p class="text-xs text-slate-400 mt-1">Beat the O(N) benchmark in the Coding Battle Arena to win +180 XP and 25 Credits.</p>
+                <button onclick="GamificationEngine.selectChallenge(1)" class="mt-4 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                  Compete Now →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- MENTOR DASHBOARD (MENTOR DESK) ---------------- */
+      renderMentorDashboard(container, user) {
+        const mySkills = Store.data.skills.filter(s => s.mentorId === user.id);
+        const mySessions = Store.data.bookings.filter(b => b.mentorId === user.id);
+        const myReviews = Store.data.reviews.filter(r => r.mentorId === user.id);
+
+        container.innerHTML = `
+          <!-- Mentor KPI Header -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">MENTOR EARNINGS</div>
+              <div class="text-2xl font-extrabold text-amber-500 mt-1.5"><i class="fa-solid fa-coins"></i> ${user.credits} Cr</div>
+              <div class="text-xs text-slate-400 mt-1">Available for withdrawal/swap</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">ACTIVE COURSES</div>
+              <div class="text-2xl font-extrabold mt-1.5">${mySkills.length}</div>
+              <div class="text-xs text-indigo-500 mt-1">Live on Marketplace</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">STUDENT SESSIONS</div>
+              <div class="text-2xl font-extrabold mt-1.5">${mySessions.length}</div>
+              <div class="text-xs text-emerald-500 mt-1">${mySessions.filter(s => s.status === 'confirmed').length} Upcoming</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">MENTOR RATING</div>
+              <div class="text-2xl font-extrabold mt-1.5">${user.rating || '4.95'} <span class="text-amber-400 text-lg">★</span></div>
+              <div class="text-xs text-slate-400 mt-1">Across ${user.reviewsCount || 42} reviews</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Create New Skill Course Form -->
+            <div class="lg:col-span-1 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-base mb-1"><i class="fa-solid fa-plus-circle text-purple-500 mr-1.5"></i>Publish New Skill Course</h3>
+              <p class="text-xs text-slate-500 mb-4">List a 1-on-1 mentorship or workshop on the live Marketplace.</p>
+
+              <form onsubmit="MarketplaceEngine.createSkillListing(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Course / Skill Title</label>
+                  <input type="text" id="new-skill-title" required placeholder="e.g., Rust Ownership & Concurrency" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-purple-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Category</label>
+                    <select id="new-skill-cat" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none">
+                      ${Store.data.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Credit Rate</label>
+                    <input type="number" id="new-skill-cost" min="10" max="200" value="45" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Duration</label>
+                    <select id="new-skill-dur" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none">
+                      <option value="45 mins">45 mins</option>
+                      <option value="60 mins" selected>60 mins</option>
+                      <option value="90 mins">90 mins</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Difficulty</label>
+                    <select id="new-skill-lvl" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none">
+                      <option value="Beginner">Beginner</option>
+                      <option value="Intermediate" selected>Intermediate</option>
+                      <option value="Advanced">Advanced</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Syllabus & Description</label>
+                  <textarea id="new-skill-desc" rows="3" required placeholder="Outline what students will build or master..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg transition">
+                  Publish Course to Marketplace
+                </button>
+              </form>
+            </div>
+
+            <!-- Right 2 Cols: Manage Students/Sessions & Student Feedback -->
+            <div class="lg:col-span-2 space-y-6">
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-4">Scheduled Student Sessions</h3>
+                ${mySessions.length === 0 ? `<p class="text-xs text-slate-500">No student bookings yet.</p>` : `
+                  <div class="space-y-3">
+                    ${mySessions.map(s => `
+                      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm">${s.studentName}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${s.status === 'confirmed' ? 'bg-indigo-500/15 text-indigo-400' : s.status === 'completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${s.status}</span>
+                          </div>
+                          <div class="text-xs text-slate-500 mt-0.5">${s.skillTitle} • ${new Date(s.dateTime).toLocaleString()}</div>
+                          <div class="text-xs text-slate-400 italic mt-1">"${s.notes}"</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold text-amber-500">+${s.cost} Cr</span>
+                          ${s.status === 'confirmed' ? `
+                            <button onclick="MarketplaceEngine.completeBooking('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Complete</button>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-4">Recent Student Feedback</h3>
+                <div class="space-y-3">
+                  ${myReviews.map(r => `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs">${r.studentName} <span class="text-slate-400 font-normal">on ${r.course}</span></span>
+                        <span class="text-amber-400 text-xs">${'★'.repeat(r.rating)}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5">"${r.comment}"</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- ADMINISTRATOR DASHBOARD ---------------- */
+      renderAdminDashboard(container, user) {
+        const totalCredits = Store.data.users.reduce((acc, u) => acc + u.credits, 0);
+        const activeBookings = Store.data.bookings.filter(b => b.status === 'confirmed').length;
+
+        container.innerHTML = `
+          <!-- Platform KPI Overview -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">TOTAL PLATFORM USERS</div>
+              <div class="text-2xl font-extrabold mt-1.5">${Store.data.users.length}</div>
+              <div class="text-xs text-emerald-500 mt-1">All 4 RBAC roles active</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">CIRCULATING CREDITS</div>
+              <div class="text-2xl font-extrabold text-amber-500 mt-1.5">${totalCredits.toLocaleString()} Cr</div>
+              <div class="text-xs text-slate-400 mt-1">Escrow & wallet liquidity</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">ACTIVE COURSES</div>
+              <div class="text-2xl font-extrabold mt-1.5">${Store.data.skills.length}</div>
+              <div class="text-xs text-indigo-500 mt-1">${Store.data.categories.length} Coding Categories</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">ACTIVE BOOKINGS</div>
+              <div class="text-2xl font-extrabold mt-1.5">${activeBookings}</div>
+              <div class="text-xs text-purple-500 mt-1">${Store.data.bookings.length} Total historical</div>
+            </div>
+          </div>
+
+          <!-- Visual SaaS Analytics Bar Chart + Category Management -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <div class="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-base">Weekly Session & Arena Activity</h3>
+                  <p class="text-xs text-slate-500">Mentorship bookings vs. Coding Arena completions</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-bold">+28.4% WoW</span>
+              </div>
+              <div class="grid grid-cols-7 gap-3 items-end h-40 pt-4 px-2">
+                ${[
+                  { day: 'Mon', h1: 45, h2: 65 },
+                  { day: 'Tue', h1: 60, h2: 75 },
+                  { day: 'Wed', h1: 50, h2: 85 },
+                  { day: 'Thu', h1: 75, h2: 70 },
+                  { day: 'Fri', h1: 85, h2: 95 },
+                  { day: 'Sat', h1: 95, h2: 90 },
+                  { day: 'Sun', h1: 70, h2: 80 }
+                ].map(d => `
+                  <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div class="w-full flex items-end justify-center gap-1 h-28">
+                      <div class="w-3 bg-indigo-500 rounded-t-md transition-all" style="height:${d.h1}%" title="Sessions: ${d.h1}"></div>
+                      <div class="w-3 bg-purple-500 rounded-t-md transition-all" style="height:${d.h2}%" title="Arena: ${d.h2}"></div>
+                    </div>
+                    <span class="text-[11px] font-semibold text-slate-500">${d.day}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex items-center gap-4 mt-4 text-xs text-slate-500 justify-center">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span> Mentor Sessions</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-500"></span> Arena Battles</span>
+              </div>
+            </div>
+
+            <!-- Manage Categories -->
+            <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-base mb-3">Coding Categories</h3>
+              <form onsubmit="AdminActions.addCategory(event)" class="flex gap-2 mb-4">
+                <input type="text" id="admin-new-cat" placeholder="New category..." required class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs outline-none" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add</button>
+              </form>
+              <div class="flex flex-wrap gap-2">
+                ${Store.data.categories.map(c => `
+                  <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">${c}</span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- User Governance Table + Reports & Audit Logs -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto">
+              <h3 class="font-bold text-base mb-4">Manage Students, Mentors & Developers</h3>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                    <th class="pb-2.5">User</th>
+                    <th class="pb-2.5">Role</th>
+                    <th class="pb-2.5">Credits / XP</th>
+                    <th class="pb-2.5">Status</th>
+                    <th class="pb-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${Store.data.users.map(u => `
+                    <tr>
+                      <td class="py-3">
+                        <div class="font-bold">${u.name}</div>
+                        <div class="text-slate-400">${u.email}</div>
+                      </td>
+                      <td class="py-3 uppercase font-bold text-[10px]">${u.role}</td>
+                      <td class="py-3">${u.credits} Cr • ${u.xp} XP</td>
+                      <td class="py-3">
+                        <span class="px-2 py-0.5 rounded-md font-bold ${u.status === 'active' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${u.status}</span>
+                      </td>
+                      <td class="py-3 text-right">
+                        ${u.role === 'admin' ? '<span class="text-slate-400">Protected</span>' : `
+                          <button onclick="AdminActions.toggleUserStatus('${u.id}')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold">
+                            ${u.status === 'active' ? 'Suspend' : 'Activate'}
+                          </button>
+                        `}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Reports & Audit Feed -->
+            <div class="space-y-6">
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-3">Safety & Moderation Reports</h3>
+                <div class="space-y-2.5">
+                  ${Store.data.reports.map(r => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                      <div class="flex justify-between font-bold">
+                        <span>${r.target}</span>
+                        <span class="${r.status === 'Resolved' ? 'text-emerald-500' : 'text-amber-500'}">${r.status}</span>
+                      </div>
+                      <div class="text-slate-400 mt-1">By ${r.reporter} • ${r.date}</div>
+                      ${r.status !== 'Resolved' ? `<button onclick="AdminActions.resolveReport('${r.id}')" class="mt-2 text-indigo-500 font-semibold hover:underline">Mark Resolved ✓</button>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-3">Live Audit Trail</h3>
+                <div class="space-y-2 text-xs">
+                  ${Store.data.auditLogs.slice(0, 5).map(l => `
+                    <div class="border-l-2 border-indigo-500 pl-2.5 py-0.5">
+                      <div class="font-semibold">${l.actor}</div>
+                      <div class="text-slate-500">${l.action} <span class="opacity-70">(${l.time})</span></div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- DEVELOPER DASHBOARD ---------------- */
+      renderDeveloperDashboard(container, user) {
+        container.innerHTML = `
+          <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 border border-indigo-500/30 p-6 sm:p-8 text-white mb-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-mono">~/skillswap/dev-zone $ status --ready</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">Developer Engineering Hub</h2>
+              <p class="text-slate-300 text-sm mt-1">12 deep-dive CS tracks, multi-pane Web Playground, and real-time algorithmic duels.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="Router.navigate('playground')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg transition">
+                <i class="fa-solid fa-code mr-1.5"></i> Launch IDE Sandbox
+              </button>
+              <button onclick="Router.navigate('arena')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm transition">
+                <i class="fa-solid fa-swords mr-1.5"></i> 1v1 Coding Arena
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">DEVELOPER XP & RANK</div>
+              <div class="text-2xl font-extrabold text-blue-500 mt-1">${user.xp} XP</div>
+              <div class="text-xs text-slate-400 mt-1">Top 4% Global Arena Percentile</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">TRACKS COMPLETED</div>
+              <div class="text-2xl font-extrabold mt-1">${user.completedLessons.length} / ${CODING_TRACKS.length}</div>
+              <div class="text-xs text-emerald-500 mt-1">Systems, DSA, Web & DB</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500">SAVED SANDBOX PROJECTS</div>
+              <div class="text-2xl font-extrabold mt-1">${Store.data.savedProjects.length}</div>
+              <button onclick="Router.navigate('playground')" class="text-xs text-indigo-500 font-semibold mt-1 hover:underline">Open Projects →</button>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base">All 12 Computer Science & Programming Tracks</h3>
+              <button onclick="Router.navigate('coding-zone')" class="text-xs font-semibold text-indigo-500 hover:underline">Open Full Curriculum →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${CODING_TRACKS.map(t => {
+                const done = user.completedLessons.includes(t.id);
+                return `
+                  <div onclick="CodingEngine.selectTrack('${t.id}')" class="cursor-pointer p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition">
+                    <div class="flex items-center justify-between">
+                      <i class="${t.icon} ${t.color} text-lg"></i>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded ${done ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">${done ? 'DONE' : t.difficulty}</span>
+                    </div>
+                    <div class="font-bold text-xs mt-2.5">${t.title}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- SKILL MARKETPLACE VIEW ---------------- */
+      renderMarketplace(container, user) {
+        container.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div class="flex-1 flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                <input type="text" id="mkt-search" oninput="Views.filterMarketplace()" placeholder="Search skills, mentors, C++, React, System Design..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <select id="mkt-cat-filter" onchange="Views.filterMarketplace()" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm outline-none">
+                <option value="ALL">All Categories</option>
+                ${Store.data.categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="text-xs font-semibold text-slate-500">
+              Wallet Balance: <span class="text-amber-500 font-bold">${user.credits} Credits</span>
+            </div>
+          </div>
+
+          <div id="marketplace-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${this.renderSkillCards(Store.data.skills, user)}
+          </div>
+        `;
+      },
+      renderSkillCards(skills, user) {
+        if (skills.length === 0) {
+          return `<div class="col-span-full p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">No matching skills found.</div>`;
+        }
+        return skills.map(sk => `
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 shadow-sm flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-500 text-[11px] font-bold">${sk.category}</span>
+                <span class="text-xs font-bold text-amber-500"><i class="fa-solid fa-star"></i> ${sk.rating} (${sk.studentsEnrolled})</span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white leading-snug">${sk.title}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${sk.description}</p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span class="font-semibold text-slate-700 dark:text-slate-300"><i class="fa-solid fa-user-tie text-purple-500 mr-1"></i> ${sk.mentorName}</span>
+                <span class="text-slate-400">${sk.duration} • ${sk.level}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-base font-extrabold text-amber-500"><i class="fa-solid fa-coins"></i> ${sk.cost} <span class="text-xs font-normal text-slate-400">Credits</span></div>
+                ${user.role === 'admin' ? `
+                  <button onclick="AdminActions.deleteSkill('${sk.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Remove</button>
+                ` : `
+                  <button onclick="MarketplaceEngine.openBookingModal('${sk.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">Book Session</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      },
+      filterMarketplace() {
+        const q = (document.getElementById('mkt-search')?.value || '').toLowerCase();
+        const cat = document.getElementById('mkt-cat-filter')?.value || 'ALL';
+        const filtered = Store.data.skills.filter(s => {
+          const matchCat = cat === 'ALL' || s.category === cat;
+          const matchQ = s.title.toLowerCase().includes(q) || s.mentorName.toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        document.getElementById('marketplace-grid').innerHTML = this.renderSkillCards(filtered, Store.getCurrentUser());
+      },
+
+      /* ---------------- BOOKINGS & CANCELLATION RULES VIEW ---------------- */
+      renderBookings(container, user) {
+        const list = user.role === 'admin'
+          ? Store.data.bookings
+          : user.role === 'mentor'
+            ? Store.data.bookings.filter(b => b.mentorId === user.id || b.studentId === user.id)
+            : Store.data.bookings.filter(b => b.studentId === user.id);
+
+        container.innerHTML = `
+          <!-- Cancellation Policy Banner -->
+          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="text-xs space-y-1">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400 text-sm"><i class="fa-solid fa-shield-halved mr-1.5"></i>Automated SkillSwap Cancellation & Escrow Protection</div>
+              <div class="text-slate-600 dark:text-slate-300">Cancellations made <strong>more than 24 hours</strong> prior receive a <strong>100% credit refund</strong>. Cancellations within 24 hours receive a <strong>50% refund</strong>.</div>
+            </div>
+            <button onclick="Router.navigate('marketplace')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">+ Book New Session</button>
+          </div>
+
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="p-10 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
+                No bookings found for your account.
+              </div>
+            ` : list.map(bk => {
+              const hoursLeft = Math.round((new Date(bk.dateTime).getTime() - Date.now()) / 3600000);
+              return `
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-bold text-base">${bk.skillTitle}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${bk.status === 'confirmed' ? 'bg-indigo-500/15 text-indigo-500' : bk.status === 'completed' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${bk.status}</span>
+                      ${bk.status === 'confirmed' ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${hoursLeft > 24 ? '>24h (100% Refundable)' : '<24h (50% Refundable)'}</span>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-1">
+                      Mentor: <strong>${bk.mentorName}</strong> • Learner: <strong>${bk.studentName}</strong> • Scheduled: <strong>${new Date(bk.dateTime).toLocaleString()}</strong>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1">Notes: ${bk.notes}</div>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-extrabold text-amber-500 text-sm">${bk.cost} Credits</span>
+                    ${bk.status === 'confirmed' ? `
+                      ${(user.role === 'mentor' || user.role === 'admin') ? `<button onclick="MarketplaceEngine.completeBooking('${bk.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Mark Completed</button>` : ''}
+                      <button onclick="MarketplaceEngine.cancelBooking('${bk.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-500 hover:text-white text-xs font-bold transition">Cancel Session</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      /* ---------------- DEVELOPER / CODING ZONE (12 TRACKS) ---------------- */
+      renderCodingZone(container, user) {
+        const activeTrack = CODING_TRACKS.find(t => t.id === CodingEngine.activeTrackId) || CODING_TRACKS[0];
+        const isMastered = user.completedLessons.includes(activeTrack.id);
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 4 Cols: All 12 CS & Programming Tracks -->
+            <div class="lg:col-span-4 space-y-2 max-h-[78vh] overflow-y-auto pr-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2">12 Core Engineering Tracks</div>
+              ${CODING_TRACKS.map(t => {
+                const selected = t.id === activeTrack.id;
+                const done = user.completedLessons.includes(t.id);
+                return `
+                  <button onclick="CodingEngine.selectTrack('${t.id}')" class="w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${selected ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50'}">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <i class="${t.icon} ${selected ? 'text-white' : t.color} text-lg w-6 text-center"></i>
+                      <div class="truncate">
+                        <div class="font-bold text-xs sm:text-sm truncate">${t.title}</div>
+                        <div class="text-[11px] ${selected ? 'text-indigo-100' : 'text-slate-400'}">${t.category} • ${t.difficulty}</div>
+                      </div>
+                    </div>
+                    <span class="text-[11px] font-bold shrink-0 ${done ? (selected ? 'text-emerald-200' : 'text-emerald-500') : ''}">
+                      ${done ? '✓' : `+${t.xp} XP`}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Right 8 Cols: Lesson Content, Code Example, Launch in IDE & Mastery Check -->
+            <div class="lg:col-span-8 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-bold text-indigo-500 mb-1">
+                    <i class="${activeTrack.icon}"></i>
+                    <span>${activeTrack.category.toUpperCase()} • ${activeTrack.difficulty.toUpperCase()}</span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">${activeTrack.title}</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="CodingEngine.openInPlayground('${activeTrack.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-play mr-1"></i> Test in Playground
+                  </button>
+                  <span class="px-3 py-2 rounded-xl ${isMastered ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'} text-xs font-bold">
+                    ${isMastered ? 'Mastered ✓' : `+${activeTrack.xp} XP Reward`}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Core Engineering Concept</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${activeTrack.summary}</p>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Production Reference Implementation</h3>
+                  <button onclick="CodingEngine.copyTrackSnippet('${activeTrack.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-[11px] font-semibold transition">
+                    <i class="fa-regular fa-copy mr-1"></i> Copy Code
+                  </button>
+                </div>
+                <pre class="p-4 rounded-2xl bg-slate-950 text-indigo-200 font-mono text-xs overflow-x-auto border border-slate-800 leading-relaxed">${activeTrack.codeExample.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+              </div>
+
+              <!-- Interactive Knowledge Check to Earn XP -->
+              <div class="p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20">
+                <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-1">Knowledge Check — Claim +${activeTrack.xp} XP</div>
+                <p class="text-sm font-bold mb-3">${activeTrack.quizQuestion}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${activeTrack.quizOptions.map((opt, idx) => `
+                    <button onclick="CodingEngine.submitTrackQuiz('${activeTrack.id}', ${idx})" class="text-left p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-semibold transition">
+                      <span class="inline-block w-5 h-5 rounded bg-indigo-500/10 text-indigo-500 text-center mr-2">${String.fromCharCode(65 + idx)}</span>
+                      ${opt.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- INTERACTIVE CODING PLAYGROUND ---------------- */
+      renderPlayground(container) {
+        const activeTab = PlaygroundEngine.activeTab;
+        const currentCode = PlaygroundEngine.state[activeTab];
+
+        container.innerHTML = `
+          <!-- Playground Toolbar -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="PlaygroundEngine.loadSample(this.value)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none">
+                <option value="">Load Sample Exercise...</option>
+                ${PLAYGROUND_SAMPLES.map((s, i) => `<option value="${i}">${s.name}</option>`).join('')}
+              </select>
+
+              <input type="text" id="pg-project-name" placeholder="Project name..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs outline-none w-40 sm:w-48" />
+              <button onclick="PlaygroundEngine.saveProject()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Save Project
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="PlaygroundEngine.copyActiveCode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                <i class="fa-regular fa-copy mr-1"></i> Copy
+              </button>
+              <button onclick="PlaygroundEngine.resetCode()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-semibold transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+              </button>
+              <button onclick="PlaygroundEngine.runCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md transition">
+                <i class="fa-solid fa-play mr-1"></i> Run Code
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Code Editor & Live Preview -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <!-- Left Editor Pane -->
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col h-[460px]">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                <div class="flex gap-1.5">
+                  ${['html', 'css', 'js'].map(tab => `
+                    <button onclick="PlaygroundEngine.setTab('${tab}')" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition ${activeTab === tab ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">
+                      ${tab === 'html' ? 'index.html' : tab === 'css' ? 'styles.css' : 'app.js'}
+                    </button>
+                  `).join('')}
+                </div>
+                <span class="text-[11px] font-mono text-slate-500">Sandboxed Live DOM</span>
+              </div>
+              <textarea id="pg-code-editor" spellcheck="false" class="code-textarea flex-1 w-full p-4 bg-slate-950 text-indigo-100 font-mono text-xs sm:text-sm outline-none resize-none">${currentCode.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+            </div>
+
+            <!-- Right Live Preview Frame -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col h-[460px]">
+              <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="text-xs font-semibold text-slate-500 ml-2">Live Output Preview</span>
+                </div>
+                <span class="text-[11px] text-emerald-500 font-semibold"><i class="fa-solid fa-circle text-[8px] mr-1"></i>Ready</span>
+              </div>
+              <iframe id="pg-preview-frame" sandbox="allow-scripts" class="w-full flex-1 bg-slate-950 border-0"></iframe>
+            </div>
+          </div>
+
+          <!-- Saved Projects Shelf -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold text-sm mb-3">Saved Sandbox Projects (${Store.data.savedProjects.length})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              ${Store.data.savedProjects.map(p => `
+                <div onclick="PlaygroundEngine.loadSavedProject('${p.id}')" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition">
+                  <div class="font-bold text-xs truncate">${p.name}</div>
+                  <div class="text-[11px] text-slate-400 mt-1">Updated: ${p.updatedAt}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        // Auto-execute initial render into iframe
+        setTimeout(() => PlaygroundEngine.runCode(), 20);
+      },
+
+      /* ---------------- GAMING & GAMIFICATION ARENA ---------------- */
+      renderArena(container, user) {
+        const ch = ARENA_CHALLENGES[GamificationEngine.selectedChallengeIdx] || ARENA_CHALLENGES[0];
+        const leaderboard = [...Store.data.users].sort((a, b) => b.xp - a.xp);
+        const qs = GamificationEngine.quizState;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 8 Cols: 1v1 Coding Battle Arena + Timed Quiz -->
+            <div class="lg:col-span-8 space-y-6">
+              <!-- 1v1 Battle Card -->
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4 mb-4">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[11px] font-bold uppercase">1v1 Algorithmic Duel</span>
+                    <h2 class="text-xl font-extrabold mt-1">${ch.title}</h2>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${ARENA_CHALLENGES.map((item, i) => `
+                      <button onclick="GamificationEngine.selectChallenge(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${i === GamificationEngine.selectedChallengeIdx ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+                        Arena #${i + 1}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Matchup Strip -->
+                <div class="grid grid-cols-3 items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mb-4 text-center">
+                  <div>
+                    <div class="text-xs font-bold text-indigo-500">${user.name} (You)</div>
+                    <div class="text-[11px] text-slate-400">${user.xp} XP</div>
+                  </div>
+                  <div>
+                    <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 font-extrabold text-xs">VS • +${ch.xpReward} XP</span>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold text-rose-500">CipherBot v4.2</div>
+                    <div class="text-[11px] text-slate-400">Target: O(N) Optimal</div>
+                  </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3 leading-relaxed">${ch.prompt}</p>
+
+                <textarea id="arena-code-input" rows="8" spellcheck="false" class="code-textarea w-full p-4 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs border border-slate-800 outline-none">${ch.starterCode}</textarea>
+
+                <div class="flex items-center justify-between mt-3">
+                  <span class="text-xs text-slate-400">Reward: <strong class="text-indigo-500">+${ch.xpReward} XP</strong> & <strong class="text-amber-500">+${ch.creditReward} Credits</strong></span>
+                  <button onclick="GamificationEngine.runArenaBattle()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg transition">
+                    <i class="fa-solid fa-bolt mr-1.5"></i> Submit & Execute Test Suite
+                  </button>
+                </div>
+
+                <div id="arena-test-output" class="mt-4 space-y-2"></div>
+              </div>
+
+              <!-- Timed Speed Quiz -->
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-bold text-base"><i class="fa-solid fa-stopwatch text-amber-500 mr-1.5"></i>45-Second CS Speed Quiz</h3>
+                    <p class="text-xs text-slate-500">Answer 5 rapid-fire engineering questions (+40 XP per correct answer).</p>
+                  </div>
+                  ${qs.active ? `<span id="quiz-timer-badge" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 font-mono font-bold text-sm">${qs.timeLeft}s</span>` : `
+                    <button onclick="GamificationEngine.startTimedQuiz()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Start Speed Quiz</button>
+                  `}
+                </div>
+
+                ${qs.active ? `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 mt-3">
+                    <div class="text-xs text-indigo-500 font-bold mb-1">Question ${qs.index + 1} of ${TIMED_QUIZ_QUESTIONS.length}</div>
+                    <div class="font-bold text-sm mb-3">${TIMED_QUIZ_QUESTIONS[qs.index].q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${TIMED_QUIZ_QUESTIONS[qs.index].opts.map((opt, idx) => `
+                        <button onclick="GamificationEngine.answerTimedQuiz(${idx})" class="text-left p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-semibold">
+                          ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Right 4 Cols: Global Leaderboard -->
+            <div class="lg:col-span-4 space-y-6">
+              <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <h3 class="font-bold text-base mb-4"><i class="fa-solid fa-trophy text-amber-400 mr-1.5"></i>Global XP Leaderboard</h3>
+                <div class="space-y-2.5">
+                  ${leaderboard.map((u, idx) => `
+                    <div class="p-3.5 rounded-2xl flex items-center justify-between ${u.id === user.id ? 'bg-indigo-600/15 border border-indigo-500/40' : 'bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800'}">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs ${idx === 0 ? 'bg-amber-400 text-slate-950' : idx === 1 ? 'bg-slate-300 text-slate-900' : idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">
+                          #${idx + 1}
+                        </span>
+                        <div class="truncate">
+                          <div class="font-bold text-xs truncate">${u.name}</div>
+                          <div class="text-[10px] uppercase text-slate-400">${u.role} • ${u.streak}d streak</div>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="font-extrabold text-xs text-indigo-500">${u.xp.toLocaleString()} XP</div>
+                        <div class="text-[10px] text-slate-400">Lvl ${Math.floor(u.xp / 500) + 1}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- CREDIT WALLET & TRANSACTION HISTORY ---------------- */
+      renderWallet(container, user) {
+        const txs = Store.data.transactions.filter(t => t.userId === user.id);
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Wallet Balance & Top-up Card -->
+            <div class="p-6 rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-indigo-700 text-white shadow-xl flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider opacity-85">SkillSwap Digital Wallet</div>
+                <div class="text-4xl font-extrabold mt-2"><i class="fa-solid fa-coins"></i> ${user.credits}</div>
+                <div class="text-xs opacity-85 mt-1">Available SkillSwap Credits</div>
+              </div>
+
+              <div class="mt-8 pt-5 border-t border-white/20">
+                <div class="text-xs font-bold mb-2.5">Quick Credit Top-Up (Demo)</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="MarketplaceEngine.topUpCredits(50)" class="py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs transition">+50 Cr</button>
+                  <button onclick="MarketplaceEngine.topUpCredits(150)" class="py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs transition">+150 Cr</button>
+                  <button onclick="MarketplaceEngine.topUpCredits(500)" class="py-2 rounded-xl bg-white text-indigo-900 font-bold text-xs transition">+500 Cr</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full Ledger -->
+            <div class="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-base mb-4">Transaction History Ledger</h3>
+              ${txs.length === 0 ? `<p class="text-xs text-slate-500">No transactions recorded yet.</p>` : `
+                <div class="space-y-2.5">
+                  ${txs.map(t => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs ${t.type === 'credit' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">
+                          <i class="fa-solid ${t.type === 'credit' ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                        </span>
+                        <div>
+                          <div class="font-bold text-xs sm:text-sm">${t.title}</div>
+                          <div class="text-[11px] text-slate-400">${t.date}</div>
+                        </div>
+                      </div>
+                      <span class="font-extrabold text-sm ${t.type === 'credit' ? 'text-emerald-500' : 'text-rose-500'}">
+                        ${t.type === 'credit' ? '+' : '-'}${t.amount} Cr
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- ROLE PROFILE & PERMISSIONS VIEW ---------------- */
+      renderProfile(container, user) {
+        const permissionsByRole = {
+          student: ['Browse & Book Marketplace Mentors', 'Access 12 CS Coding Tracks', 'Save Sandbox Playground Projects', 'Compete in 1v1 Coding Arena & Earn XP'],
+          mentor: ['Create & Publish Paid Skill Courses', 'Manage Enrolled Students & Session Completion', 'Earn Credit Payouts & View Feedback', 'Access Teaching Playground'],
+          admin: ['Activate or Suspend User Accounts', 'Moderate Courses & Add Coding Categories', 'Oversee All Bookings & Escrow Ledger', 'Resolve Moderation Reports & View Audit Logs'],
+          developer: ['Full Access to 12 CS & Systems Tracks', 'Multi-Pane Live Web Playground & Project Storage', '1v1 Algorithmic Duel Arena & Speed Quizzes', 'Peer Skill Marketplace Participation']
+        };
+
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-lg">
+                  ${user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-xl font-extrabold">${user.name}</h2>
+                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold uppercase">${user.role}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${user.email} • Joined ${user.joinedAt}</div>
+                  <div class="text-xs text-indigo-500 font-semibold mt-1">${user.specialty}</div>
+                </div>
+              </div>
+              <button onclick="AuthController.logout()" class="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-500 hover:text-white text-xs font-bold transition">
+                Sign Out
+              </button>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Role Bio & Focus</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300">${user.bio}</p>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Active Role-Based Access Permissions (${user.role.toUpperCase()})</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(permissionsByRole[user.role] || []).map(p => `
+                  <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>${p}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 11. APPLICATION BOOTSTRAP
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      ThemeManager.init();
+      Store.init();
+
+      const activeUser = Store.getCurrentUser();
+      if (activeUser && activeUser.status === 'active') {
+        AuthController.completeSignIn(activeUser);
+      } else {
+        AuthUI.selectRole('student');
+        AuthUI.setMode('login');
+      }
+    });
+  </script>
+</body>
+</html>
